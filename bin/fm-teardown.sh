@@ -1421,14 +1421,8 @@ if [ -f "$FM_HOME/$SUB_HOME_MARKER" ]; then
     PRIMARY_HOME_CANDIDATE=${FM_PUBLIC_FOLLOWUP_PRIMARY_HOME:-$PARENT_ROUTE_HOME}
     PARENT_BINDINGS_MATCH=1
     if [ -n "${FM_PUBLIC_FOLLOWUP_PRIMARY_HOME:-}" ]; then
-      LIVE_PARENT_HOME=$(public_followup_canonical_home \
-        "$FM_PUBLIC_FOLLOWUP_PRIMARY_HOME") || PARENT_BINDINGS_MATCH=0
-      DURABLE_PARENT_HOME=$(public_followup_canonical_home \
-        "$PARENT_ROUTE_HOME") || PARENT_BINDINGS_MATCH=0
-      if [ "$PARENT_BINDINGS_MATCH" = 1 ] \
-        && [ "$LIVE_PARENT_HOME" != "$DURABLE_PARENT_HOME" ]; then
-        PARENT_BINDINGS_MATCH=0
-      fi
+      fm_secondmate_parent_same_home "$FM_PUBLIC_FOLLOWUP_PRIMARY_HOME" \
+        "$PARENT_ROUTE_HOME" || PARENT_BINDINGS_MATCH=0
     fi
     if [ "$PARENT_BINDINGS_MATCH" = 1 ] \
       && fm_pf_home_id_valid "secondmate:$SECOND_MATE_ID"; then

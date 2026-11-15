@@ -972,6 +972,68 @@ test_secondmate_teardown_durable_record_with_unknown_field_succeeds() {
   pass "unknown durable parent fields remain forward-compatible"
 }
 
+# One directory answers to several spellings on a case-insensitive volume (macOS
+# APFS), and the durable record keeps whichever spelling its parent ran under at
+# seeding. A later launch naming that same parent in another letter case is the
+# same binding, so it must neither refuse cleanup nor block a re-seed.
+seed_casefold_parent_binding() {  # <name>; sets CASEFOLD_PARENT, CASEFOLD_PARENT_ALT, CASEFOLD_CHILD
+  local name=$1 upper
+  CASEFOLD_PARENT=$(make_home "$name-parent" relay-off)
+  upper=$(printf '%s' "$name-parent" | tr '[:lower:]' '[:upper:]')
+  CASEFOLD_PARENT_ALT="$TMP_ROOT/$upper"
+  CASEFOLD_CHILD="$TMP_ROOT/$name-child"
+  [ -d "$CASEFOLD_PARENT_ALT" ] || return 1
+  FM_SECONDMATE_CHARTER='Letter-case parent binding regression charter.' \
+    FM_HOME="$CASEFOLD_PARENT_ALT" "$ROOT/bin/fm-home-seed.sh" mate "$CASEFOLD_CHILD" --no-projects >/dev/null \
+    || fail "real secondmate seeding failed under a letter-case variant of the parent"
+  CASEFOLD_CHILD=$(cd "$CASEFOLD_CHILD" && pwd -P)
+  grep -Fxq "parent_home=$CASEFOLD_PARENT" "$CASEFOLD_CHILD/.fm-secondmate-parent" \
+    && fail "the fixture record must spell the parent differently from the live binding"
+  return 0
+}
+
+test_secondmate_teardown_accepts_parent_bindings_differing_only_by_letter_case() {
+  local rc out
+  if ! seed_casefold_parent_binding teardown-casefold; then
+    pass "letter-case parent binding cleanup (skipped: case-sensitive filesystem)"
+    return 0
+  fi
+  make_fake_curl "$CASEFOLD_CHILD" >/dev/null
+  fm_fake_exit0 "$CASEFOLD_CHILD/fakebin" tmux treehouse no-mistakes gh gh-axi
+  fm_write_meta "$CASEFOLD_PARENT/state/mate.meta" "kind=secondmate" "home=$CASEFOLD_CHILD"
+  fm_git_init_commit "$CASEFOLD_CHILD/projects/worktree"
+  printf 'manual\n' > "$CASEFOLD_CHILD/config/backlog-backend"
+  fm_write_meta "$CASEFOLD_CHILD/state/work-casefold.meta" \
+    "window=firstmate:fm-work-casefold" "endpoint_task_id=work-casefold" \
+    "worktree=$CASEFOLD_CHILD/projects/worktree" "project=$CASEFOLD_CHILD/projects/worktree" \
+    "kind=ship" "mode=local-only" "spawn_gen=public-followup-fixture"
+
+  rc=0
+  out=$(PATH="$CASEFOLD_CHILD/fakebin:$PATH" FM_ROOT_OVERRIDE="$ROOT" FM_HOME="$CASEFOLD_CHILD" \
+    FM_STATE_OVERRIDE="$CASEFOLD_CHILD/state" FM_DATA_OVERRIDE="$CASEFOLD_CHILD/data" \
+    FM_CONFIG_OVERRIDE="$CASEFOLD_CHILD/config" FM_PUBLIC_FOLLOWUP_PRIMARY_HOME="$CASEFOLD_PARENT" \
+    "$TEARDOWN" work-casefold 2>&1) || rc=$?
+  assert_not_contains "$out" "cannot resolve the primary home" \
+    "one parent directory spelled in two letter cases must not read as conflicting bindings"
+  [ "$rc" -eq 0 ] || fail "a same-directory parent binding must allow cleanup (rc=$rc): $out"
+  assert_absent "$CASEFOLD_CHILD/state/work-casefold.meta" \
+    "cleanup must complete once the parent binding resolves"
+  pass "parent bindings differing only by letter case resolve to one parent at cleanup"
+}
+
+test_secondmate_reseed_accepts_parent_binding_differing_only_by_letter_case() {
+  local out
+  if ! seed_casefold_parent_binding reseed-casefold; then
+    pass "letter-case parent binding re-seed (skipped: case-sensitive filesystem)"
+    return 0
+  fi
+  out=$(FM_SECONDMATE_CHARTER='Letter-case parent binding regression charter.' \
+    FM_HOME="$CASEFOLD_PARENT" "$ROOT/bin/fm-home-seed.sh" mate "$CASEFOLD_CHILD" --no-projects 2>&1) \
+    || fail "re-seeding from the same parent in another letter case must not be refused: $out"
+  assert_local_secondmate_parent_record "$CASEFOLD_CHILD" "$CASEFOLD_PARENT"
+  pass "re-seeding from the same parent in another letter case rewrites its durable record"
+}
+
 test_secondmate_teardown_rejects_conflicting_live_and_durable_parent_bindings() {
   local durable_parent live_parent child parent_resolved
   durable_parent=$(make_home teardown-durable-conflict-recorded relay-off)
@@ -3943,6 +4005,8 @@ test_local_secondmate_seed_publishes_parent_before_identity
 test_secondmate_teardown_resolves_parent_from_durable_record_when_env_lost
 test_secondmate_teardown_durable_record_missing_parent_registration_still_refuses
 test_secondmate_teardown_durable_record_with_unknown_field_succeeds
+test_secondmate_teardown_accepts_parent_bindings_differing_only_by_letter_case
+test_secondmate_reseed_accepts_parent_binding_differing_only_by_letter_case
 test_secondmate_teardown_rejects_conflicting_live_and_durable_parent_bindings
 test_secondmate_teardown_rejects_unsafe_durable_parent_records
 test_secondmate_teardown_rejects_nul_bearing_durable_parent_record

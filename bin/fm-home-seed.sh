@@ -319,6 +319,7 @@ validate_existing_parent_binding() {
   recorded_parent=$(resolved_path "$FM_SECONDMATE_PARENT_HOME")
   requested_parent=$(resolved_path "$FM_HOME")
   [ "$recorded_parent" = "$requested_parent" ] && return 0
+  fm_secondmate_parent_same_home "$recorded_parent" "$requested_parent" && return 0
   printf 'error: secondmate home is bound to parent %s, not requested parent %s\n' \
     "$recorded_parent" "$requested_parent" >&2
   return 1

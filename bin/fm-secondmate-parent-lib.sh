@@ -12,6 +12,20 @@
 # route or schema, a NUL-bearing record, and a symlinked record fail closed.
 # Writers publish this record before .fm-secondmate-home so that the identity
 # marker remains the seed-completion point.
+#
+# parent_home keeps the spelling its writer ran under, so a reader comparing it
+# with another name for the parent asks fm_secondmate_parent_same_home, never
+# the strings.
+
+# 0 when two absolute paths name one existing directory. Sameness is the
+# filesystem's own answer (device and inode): on a case-insensitive volume
+# (macOS APFS) one directory answers to several letter cases, and bash's builtin
+# `pwd -P` keeps the caller's case, so resolved strings can differ for one home.
+fm_secondmate_parent_same_home() {  # <abs-dir> <abs-dir>
+  case "$1" in /*) ;; *) return 1 ;; esac
+  case "$2" in /*) ;; *) return 1 ;; esac
+  [ -d "$1" ] && [ -d "$2" ] && [ "$1" -ef "$2" ]
+}
 
 fm_secondmate_parent_record_parse() {
   local file=$1 line schema='' route='' parent_home='' parent_host=''
