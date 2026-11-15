@@ -90,8 +90,9 @@
 #     fresh watcher predicate and retried a bounded number of times in this
 #     hook. Only an exhausted failure with no verified watcher emits one
 #     last-resort notice per failure episode; later consecutive failures still
-#     exit 2 to guarantee the next Stop-owned retry without repeating notice,
-#     until the synchronous guard has consumed its attended fail-open.
+#     exit 2 to guarantee the next Stop-owned retry, carrying a short retry
+#     reason in place of the notice (retry_reason below), until the
+#     synchronous guard has consumed its attended fail-open.
 #
 # The epoch ledger state/.claude-autoarm-epoch records the latest claim
 # generation and outcome, and binds rewake outcomes to the session-lock pid and
@@ -287,6 +288,13 @@ autoarm_record() {  # <outcome>
   fm_autoarm_write_owned "$STATE" "$MY_GEN" "$1" >/dev/null 2>&1 || true
 }
 
+# Claude delivers an exit 2 with empty stderr as an empty blocking error, so a
+# continuation that carries no notice or wake banner states why it exists.
+retry_reason() {  # <what this cycle found>
+  printf 'firstmate watcher auto-arm retry - %s\n' "$1" >&2
+  printf 'This continuation only lets the next turn end retry automatically; do not launch a manual background arm.\n' >&2
+}
+
 # Claude terminates the complete async-hook process tree when the configured
 # hook timeout expires. The arm is intentionally allowed to follow a healthy
 # watcher until its next wake, so that wait cannot be shortened without adding
@@ -315,6 +323,7 @@ handle_autoarm_signal() {
     autoarm_commit failed "$FAILURE_NOTICE" && exit 2
     exit 0
   fi
+  retry_reason "the Stop-owned arm was interrupted by $signal before it reached a terminal watcher outcome, after this failure episode's one notice was already delivered."
   autoarm_commit failed-suppressed && exit 2
   exit 0
 }
@@ -511,6 +520,7 @@ if [ "$HEALTHY" -eq 1 ]; then
     [ -z "$OUT" ] || rm -f "$OUT" 2>/dev/null || true
     exit 0
   fi
+  retry_reason "a live watcher with a fresh beacon is supervising, but the earlier failure episode's records could not be cleared${FM_LOCK_HELD_PID:+ (state lock held by pid $FM_LOCK_HELD_PID)}."
   if autoarm_commit failed-suppressed; then
     [ -z "$OUT" ] || rm -f "$OUT" 2>/dev/null || true
     [ -e "$FAILURE_ALARM" ] && exit 0
@@ -578,10 +588,10 @@ if [ "$ACTIONABLE" -eq 1 ]; then
 fi
 
 # Notify only once for this continuous failure episode; every later invocation
-# still exits 2 so Claude must continue into another Stop-owned retry without
-# creating a repeated operator notice or manual-arm loop. The notice marker
-# commits in the same owned critical section as the winning failed write, so a
-# losing generation can neither consume nor deliver it.
+# still exits 2 with its retry reason so Claude must continue into another
+# Stop-owned retry without a repeated operator notice or manual-arm loop. The
+# notice marker commits in the same owned critical section as the winning
+# failed write, so a losing generation can neither consume nor deliver it.
 if [ ! -e "$FAILURE_NOTICE" ]; then
   if ! fm_autoarm_still_owner "$STATE" "$MY_GEN"; then
     [ -z "$OUT" ] || rm -f "$OUT" 2>/dev/null || true
@@ -600,6 +610,9 @@ if [ ! -e "$FAILURE_NOTICE" ]; then
   [ -z "$OUT" ] || rm -f "$OUT" 2>/dev/null || true
   exit 0
 fi
+ARM_LINE=
+[ -z "$OUT" ] || ARM_LINE=$(grep -E '^(watcher:|supervision-host)' "$OUT" 2>/dev/null | tail -n 1)
+retry_reason "$attempt more bounded attempts verified no live watcher with a fresh beacon${ARM_LINE:+ ($ARM_LINE)}, after this failure episode's one notice was already delivered."
 if autoarm_commit failed-suppressed; then
   [ -z "$OUT" ] || rm -f "$OUT" 2>/dev/null || true
   exit 2

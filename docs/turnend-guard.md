@@ -404,6 +404,10 @@ Later fresh failed epochs advance the same monotonic progression instead of rese
 When none of those proofs appears, the guard re-blocks up to `FM_CLAUDE_TURNEND_BLOCK_BUDGET` times (default 3, below Claude's 8-block override).
 In Claude mode, positive watcher recovery clears the block budget, failure notice, and attended alarm together under the existing budget lock before either hook reports ordinary recovery.
 
+Every exit 2 from either Stop participant states its reason on stderr, because Claude delivers an exit 2 with empty stderr as an empty blocking error.
+After the episode's one notice, a later failed cycle states a short retry reason instead of repeating the notice.
+A cycle that finds a healthy watcher but cannot complete that clearing keeps its exit 2 and states that instead.
+
 The block budget is charged by two rules:
 
 - Each epoch identity is charged at most once per Stop under the budget lock.

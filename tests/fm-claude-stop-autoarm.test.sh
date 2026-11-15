@@ -595,11 +595,46 @@ test_failed_cycles_notify_once_and_keep_retrying() {
   expect_code 2 "$status1" "the first exhausted failure must notify"
   expect_code 2 "$status2" "a consecutive exhausted failure must force another Stop-owned retry"
   [ -n "$out1" ] || fail "the first exhausted failure did not notify"
-  [ -z "$out2" ] || fail "consecutive exhausted failure repeated an operator notice: $out2"
+  assert_not_contains "$out2" "automatic supervision mechanism is broken" "consecutive exhausted failure repeated an operator notice"
+  assert_contains "$out2" "firstmate watcher auto-arm retry - 2 more bounded attempts verified no live watcher with a fresh beacon" "a retry continuation after the notice must state its reason, not an empty blocking error"
+  assert_contains "$out2" "watcher: FAILED - no live watcher with a fresh beacon" "the retry reason must carry the arm's typed failure"
+  assert_not_contains "$out2" "bin/fm-watch-arm.sh" "the retry reason must not create a manual arm loop"
   [ "$(wc -l < "$dir/state/arm-ran" | tr -d ' ')" -eq 4 ] || fail "each cycle must retain bounded automatic retries"
   assert_present "$dir/state/.claude-autoarm-failure-notified" "failure episode marker was not recorded"
   [ "$(epoch_outcome "$dir")" = failed-suppressed ] || fail "second failure must record failed-suppressed"
   pass "auto-arm: consecutive failures keep Stop-owned retry without repeating notice"
+}
+
+# After the episode's one notice, every later failed cycle is a retry whose
+# exit 2 Claude delivers as a blocking error. A live lock holder with a stale
+# beacon is not a healthy watcher, so these cycles retry with the watcher pid
+# alive, and each must say why instead of delivering empty text.
+test_retry_after_notice_with_live_watcher_pid_states_reason() {
+  local dir notice retry1 retry2 status0 status1 status2 pid identity
+  dir=$(make_primary_dir "$TMP_ROOT/retry-reason-live-pid")
+  : > "$dir/state/task.meta"
+  write_arm_fixture "$dir" failed
+  sleep 60 &
+  pid=$!
+  identity=$(watcher_identity "$dir" "$pid") || fail "could not identify the live stale-beacon watcher holder"
+  record_watcher_lock "$dir" "$pid" "$identity"
+  touch -t 202001010000 "$dir/state/.last-watcher-beat"
+  notice=$(run_autoarm "$dir" 2>/dev/null); status0=$?
+  retry1=$(run_autoarm "$dir" 2>/dev/null); status1=$?
+  retry2=$(run_autoarm "$dir" 2>/dev/null); status2=$?
+  kill -0 "$pid" 2>/dev/null || fail "the watcher holder did not stay alive across the retries"
+  kill "$pid" 2>/dev/null || true
+  wait "$pid" 2>/dev/null || true
+  expect_code 2 "$status0" "the first exhausted failure must notify"
+  assert_contains "$notice" "automatic supervision mechanism is broken" "the first exhausted failure did not deliver its notice"
+  expect_code 2 "$status1" "the first retry after the notice must keep the Stop-owned retry"
+  expect_code 2 "$status2" "the second retry after the notice must keep the Stop-owned retry"
+  [ -n "$retry1" ] || fail "the first retry after the notice delivered an empty blocking error"
+  [ -n "$retry2" ] || fail "the second retry after the notice delivered an empty blocking error"
+  assert_contains "$retry1" "firstmate watcher auto-arm retry - " "the first retry did not state its reason"
+  assert_contains "$retry2" "firstmate watcher auto-arm retry - " "the second retry did not state its reason"
+  assert_not_contains "$retry1$retry2" "automatic supervision mechanism is broken" "a retry repeated the episode's one notice"
+  pass "auto-arm: retries after the notice state a concrete reason while the watcher pid is alive"
 }
 
 test_failure_notice_marker_write_refuses_delivery_and_retries() {
@@ -624,7 +659,7 @@ test_failure_notice_marker_write_refuses_delivery_and_retries() {
   [ "$(epoch_field "$dir" epoch)" -gt "$gen1" ] || fail "the successor did not supersede the refused terminal entry"
   assert_present "$marker" "the successful successor did not record the failure notice"
   assert_contains "$out2" "automatic supervision mechanism is broken" "the successful successor did not deliver the failure notice"
-  [ -z "$out3" ] || fail "the firing after the successful marker commit repeated the notice: $out3"
+  assert_contains "$out3" "firstmate watcher auto-arm retry - " "the firing after the successful marker commit must state its retry reason"
   delivered=$(printf '%s\n%s\n' "$out2" "$out3" | grep -c 'automatic supervision mechanism is broken' || true)
   [ "$delivered" -eq 1 ] || fail "the restored episode delivered $delivered failure notices instead of one"
   pass "auto-arm: marker-write refusal defers delivery until one successor commits the notice"
@@ -706,7 +741,8 @@ test_positive_recovery_budget_contention_preserves_episode() {
   printf '%s\n' "$holder" > "$dir/state/.turnend-claude-blocks.lock/pid"
   out=$(run_autoarm "$dir" 2>/dev/null); status=$?
   expect_code 2 "$status" "a healthy auto-arm must continue when the episode reset lock is busy"
-  [ -z "$out" ] || fail "recovery contention produced an operator notice: $out"
+  assert_not_contains "$out" "automatic supervision mechanism is broken" "recovery contention produced an operator notice"
+  assert_contains "$out" "a live watcher with a fresh beacon is supervising, but the earlier failure episode's records could not be cleared (state lock held by pid $holder)" "a healthy continuation must state why it continues, not an empty blocking error"
   [ "$(epoch_outcome "$dir")" = failed-suppressed ] || fail "recovery contention must not record ordinary clean recovery"
   assert_present "$dir/state/.turnend-claude-blocks" "recovery contention partially cleared the block budget"
   assert_present "$dir/state/.claude-autoarm-failure-notified" "recovery contention partially cleared the failure notice"
@@ -852,6 +888,39 @@ test_term_mid_arm_commits_failure_and_rewakes() {
   assert_contains "$(cat "$out")" "firstmate watcher auto-arm INTERRUPTED" \
     "TERM mid-arm omitted the rewake failure banner"
   pass "auto-arm: TERM mid-arm commits a durable failure and exits 2 for rewake"
+}
+
+test_term_mid_arm_after_notice_states_retry_reason() {
+  local dir out hook_pid i status=0
+  dir=$(make_primary_dir "$TMP_ROOT/term-mid-arm-after-notice")
+  : > "$dir/state/task.meta"
+  : > "$dir/state/.claude-autoarm-failure-notified"
+  write_arm_fixture "$dir" blocking-actionable
+  out="$dir/state/autoarm.out"
+  run_autoarm_bg "$dir" "$out"
+
+  hook_pid=
+  i=0
+  while [ "$i" -lt 100 ]; do
+    hook_pid=$(epoch_field "$dir" owner_pid)
+    [ -n "$hook_pid" ] && [ -e "$dir/state/arm-ran" ] && break
+    sleep 0.02
+    i=$((i + 1))
+  done
+  [ -n "$hook_pid" ] || fail "auto-arm did not publish its generation owner before TERM"
+  [ -e "$dir/state/arm-ran" ] || fail "auto-arm did not enter the foreground arm before TERM"
+
+  kill -TERM "$hook_pid" 2>/dev/null || fail "could not TERM the foreground auto-arm owner"
+  wait "$RUN_AUTOARM_BG_PID" || status=$?
+
+  expect_code 2 "$status" "TERM mid-arm after the notice must keep Claude's rewake-triggering hook exit"
+  [ "$(epoch_outcome "$dir")" = failed-suppressed ] \
+    || fail "TERM mid-arm after the notice must record failed-suppressed, got: $(epoch_outcome "$dir")"
+  assert_contains "$(cat "$out")" "firstmate watcher auto-arm retry - the Stop-owned arm was interrupted by TERM" \
+    "TERM mid-arm after the notice delivered no retry reason"
+  assert_not_contains "$(cat "$out")" "firstmate watcher auto-arm INTERRUPTED" \
+    "TERM mid-arm after the notice repeated the episode's one notice"
+  pass "auto-arm: TERM mid-arm after the notice exits 2 with a stated retry reason"
 }
 
 # --- abandoned single-flight claim recovery (legacy shim) ----------------------
@@ -2010,6 +2079,7 @@ test_attached_cycle_end_starts_handling_successor
 test_unconfirmed_handling_successor_still_rewakes
 test_failed_close_rewakes_with_failure_banner
 test_failed_cycles_notify_once_and_keep_retrying
+test_retry_after_notice_with_live_watcher_pid_states_reason
 test_failure_notice_marker_write_refuses_delivery_and_retries
 test_unverified_clean_close_exhausts_retries
 test_post_alarm_actionable_close_is_suppressed
@@ -2020,6 +2090,7 @@ test_arms_for_x_mode_poll_need_without_inflight
 test_arms_for_registered_custom_check_without_inflight
 test_single_flight_admits_exactly_one_owner
 test_term_mid_arm_commits_failure_and_rewakes
+test_term_mid_arm_after_notice_states_retry_reason
 test_abandoned_owner_claim_is_reclaimed_and_rearms
 test_abandoned_claim_reclaim_reaps_dead_steal_without_nesting
 test_arming_claim_with_fresh_beacon_is_never_reclaimed

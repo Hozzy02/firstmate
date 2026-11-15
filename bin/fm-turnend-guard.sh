@@ -221,12 +221,24 @@ if [ "$FM_SUP_NEEDED" = false ]; then
   [ -e "$FAILURE_NOTICE" ] || budget_reset
   exit 0
 fi
+# Supervision is on, but the finished failure episode's records could not be
+# cleared. Blocking keeps the retry; Claude delivers an exit 2 with empty
+# stderr as an empty blocking error, so the block states its reason.
+block_unreset_episode() {
+  {
+    printf 'firstmate turn-end guard: a live watcher with a fresh beacon is supervising, but the auto-arm failure-episode and block-budget records could not be cleared%s.\n' \
+      "${FM_LOCK_HELD_PID:+ (state lock held by pid $FM_LOCK_HELD_PID)}"
+    printf 'End the turn again to retry that cleanup; do not launch a manual background arm.\n'
+  } >&2
+  exit 2
+}
+
 # One owner of the "supervision is on, let this turn end" exit contract, shared
 # by every proof of supervision below.
 allow_supervised_stop() {
   [ "$CLAUDE_MODE" -eq 1 ] || exit 0
   fm_failure_episode_reset "$STATE" && exit 0
-  exit 2
+  block_unreset_episode
 }
 
 if fm_watcher_healthy "$STATE" "$WATCH" "$GRACE" "$FM_HOME"; then
@@ -513,7 +525,7 @@ i=0
 while [ "$i" -lt $((SYNC_WAIT_MS / 100)) ]; do
   if autoarm_owns_recovery; then
     if fm_watcher_healthy "$STATE" "$WATCH" "$GRACE" "$FM_HOME"; then
-      fm_failure_episode_reset "$STATE" || exit 2
+      fm_failure_episode_reset "$STATE" || block_unreset_episode
     fi
     exit 0
   fi
@@ -522,7 +534,7 @@ while [ "$i" -lt $((SYNC_WAIT_MS / 100)) ]; do
 done
 if autoarm_owns_recovery; then
   if fm_watcher_healthy "$STATE" "$WATCH" "$GRACE" "$FM_HOME"; then
-    fm_failure_episode_reset "$STATE" || exit 2
+    fm_failure_episode_reset "$STATE" || block_unreset_episode
   fi
   exit 0
 fi
