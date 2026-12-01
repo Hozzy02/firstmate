@@ -42,6 +42,11 @@
 #     hold_age_days is the hold's age when computable, else null.
 #     Aging is a projection safety net only: the durable deferral remains
 #     re-holding with --until.
+#     A captain-held row whose call has a current option card also carries
+#     captain_call: {type, options[] {value,label}, optional recommend_value,
+#     close, lifecycle, answerable}. bin/fm-captain-call.sh owns that card and
+#     every rule about its answerable flag; a card that is stale, invalid, or
+#     unreadable is simply absent here.
 #     Renderers keep every non-live bucket out of the default Captain's Call,
 #     project it as a Charted Next gate stating why, and disclose it in
 #     omitted[]; --all-decisions reveals every captain hold available within the
@@ -90,7 +95,8 @@
 #     freshness is "cached" only for the cache source, and observed_at/age_seconds
 #     come from the selected summary's generation. Every successfully sampled home also carries
 #     reconcile_inventory independently of projection trust.
-#     Actionable captain holds appear in decisions_open; every captain hold remains
+#     Actionable captain holds appear in decisions_open, each carrying the same
+#     captain_call its backlog row carries when it has one; every captain hold remains
 #     in the bounded queued inventory with its structured classification metadata.
 #     Before that queued bound is applied, non-captain-actionable rows are selected
 #     ahead of captain-actionable rows so separately projected live decisions cannot
@@ -575,6 +581,27 @@ backlog_json() (  # [<backlog-path>] - defaults to this home's $BACKLOG
   ' < "$backlog" | fm_hold_reason_decode_stream json
 )
 
+# Attach each current captain-call option card to its captain-held backlog row.
+# bin/fm-captain-call.sh owns the card and decides what it publishes; a home
+# with no cards never invokes it, and a card read that fails or outlasts its
+# bound publishes no cards rather than failing the snapshot, because an absent
+# card only means the call is answered in chat.
+attach_captain_calls() {  # <backlog-json-file>
+  local file=$1 calls_file="$JSON_TRANSPORT_DIR/captain-calls.json"
+  [ -d "$STATE/captain-calls" ] && [ ! -L "$STATE/captain-calls" ] || return 0
+  ls "$STATE/captain-calls"/*.json >/dev/null 2>&1 || return 0
+  fm_run_timed "$FM_SNAPSHOT_CREW_STATE_TIMEOUT" "$SCRIPT_DIR/fm-captain-call.sh" list \
+    > "$calls_file" 2>/dev/null || return 0
+  jq -e 'type == "object" and length > 0' "$calls_file" >/dev/null 2>&1 || return 0
+  jq --slurpfile calls "$calls_file" '
+    ($calls[0]) as $calls
+    | .records |= map(
+        if .structured == true and .hold_kind == "captain" and .state != "done"
+           and ($calls[.id] != null)
+        then . + {captain_call: $calls[.id]} else . end)' "$file" > "$file.calls" \
+    && mv -f -- "$file.calls" "$file"
+}
+
 SNAPSHOT_TASK_DIR=
 SNAPSHOT_TASK_METAS=()
 SNAPSHOT_TASK_META_COUNT=0
@@ -1009,7 +1036,8 @@ secondmate_home_summary_json() {  # <backlog-json-file> <tasks-json-file>
             reason:(.hold_reason | trunc(160)),
             hold_until:(.hold_until // null),
             hold_bucket:(.hold_bucket // null),
-            hold_age_days:(.hold_age_days // null),source:"backlog"} ]) as $captain_holds_all
+            hold_age_days:(.hold_age_days // null),source:"backlog"}
+           + (if .captain_call != null then {captain_call} else {} end) ]) as $captain_holds_all
     | ([ $backlog.records[]? | select(landed_record)
          | {id:(.id | trunc(120)),title:(.title | trunc(120)),
             kind:((.kind // null) | if . == null then null else trunc(40) end),
@@ -2018,6 +2046,8 @@ printf '%s\n' "$BACKLOG_JSON" > "$BACKLOG_JSON_FILE" \
   || { echo "fm-fleet-snapshot: temporary backlog file write failed" >&2; exit 1; }
 printf '%s\n' "$TASKS_JSON" > "$TASKS_JSON_FILE" \
   || { echo "fm-fleet-snapshot: temporary task file write failed" >&2; exit 1; }
+attach_captain_calls "$BACKLOG_JSON_FILE" \
+  || { echo "fm-fleet-snapshot: captain call projection failed" >&2; exit 1; }
 
 CONTRIBUTIONS_JSON_FILE="$JSON_TRANSPORT_DIR/contributions.json"
 CONTRIBUTION_TASKS_JSON=$(contribution_tasks_json) \

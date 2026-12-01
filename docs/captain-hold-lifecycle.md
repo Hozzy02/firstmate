@@ -13,6 +13,7 @@ This document records the deterministic mechanism, structured surfaces, compatib
 | What is a captain call, and which subcommand does what? | [Mechanism](#mechanism) |
 | Why does cleanup of finished work leave a captain call open? | [Cleanup never closes a captain call](#cleanup-never-closes-a-captain-call) |
 | How does a keyed answer from chat or a board reach the call? | [Answer-time resolution](#answer-time-resolution) |
+| How does a pick made outside chat reach a call? | [Option cards and picks made outside chat](#option-cards-and-picks-made-outside-chat) |
 | How is a call closed when it stopped being a question? | [Reconcile](#reconcile-re-check-reality-never-a-blind-close) |
 | Why did a decision card disappear from the board? | [Card hygiene](#card-hygiene-a-landed-subject-is-not-a-live-call) |
 | Where does a hold appear in snapshots and Bearings? | [Structured read surfaces](#structured-read-surfaces) |
@@ -244,6 +245,56 @@ It reads only rows tagged `choice` and relays a card's declared close mode.
 It can never let freeform captain prose forge a task id or a mode.
 
 Trusted external process-event adapters intentionally expose no answer operation and cannot feed this authority-bearing intake; [`extension-bindings.md`](extension-bindings.md#trust-boundary) owns that boundary.
+
+## Option cards and picks made outside chat
+
+A channel that shows a captain call outside chat needs the call's options in a durable, machine-readable form, and a safe way back for the option the captain picked.
+Two scripts own those two halves.
+The policy on which calls may ever be answered this way is the skill's and is not restated here.
+
+### The option card
+
+`bin/fm-captain-call.sh set` records one card per open captain call under `state/captain-calls/` in the home that owns the call.
+The card holds the call's type, its listed options, an optional recommended value, and the close mode an answer uses.
+The invoking agent supplies those fields, and no script derives them from a hold reason, a report, or chat.
+
+The card is bound to the call's lifecycle identity as `open --identity` prints it.
+Answering, releasing, or re-holding the task therefore makes the card stale with no cleanup step, and a stale card is neither published nor answerable.
+
+`bin/fm-fleet-snapshot.sh` attaches each current card as `captain_call` on the matching captain-held backlog row.
+A secondmate home's summary carries the same object on that call's `decisions_open` entry, so the parent snapshot shows it under `secondmate_current`.
+A home with no cards never runs the card reader, and a card read that fails publishes no cards rather than failing the snapshot.
+
+The card's published `answerable` flag is derived again on every read rather than trusted from the stored record.
+[`bin/fm-captain-call.sh --help`](../bin/fm-captain-call.sh) owns the exact conditions, and [configuration.md](configuration.md#captain-call-answers-configcaptain-call-answers) owns the per-home switch that is one of them.
+
+### Applying a pick
+
+`bin/fm-captain-call-apply.sh apply` is a channel in the sense of [Channels that feed the intake](#channels-that-feed-the-intake): it turns what it received into keyed lines and resolves nothing itself.
+It differs from the two channels above in what it trusts.
+A pick arrives over a network, so the script trusts none of it and checks each one against two local sources:
+
+- The publisher's private record of what it sent under each opaque handle: the owning home, the task, the lifecycle identity, and the question version.
+- Live fleet state in the owning home: whether the task is still held for the captain, its lifecycle identity, and its current card.
+
+The published record, the card, and the live call must name the same lifecycle identity, so a pick made against an earlier hold of a task cannot land on a later question.
+The keyed line is built only from the card: its option value, its label, and its declared close mode.
+No incoming text is ever recorded.
+
+Each pick ends in one result that the script records before printing it, and a pick whose answer id already has a result is answered from that record.
+An intent recorded just before the intake is fed lets an interrupted run settle to the true outcome without a second resolution.
+[`bin/fm-captain-call-apply.sh --help`](../bin/fm-captain-call-apply.sh) owns the input documents, the order of the checks, every result code, and the results record a channel reads back.
+
+Nothing in this repository schedules or calls the script.
+
+### Limits of picks made outside chat
+
+- A card owned by a remote secondmate is refused, because the owning home's intake is not reachable from the invoking machine.
+  Such a card can still be published, so a publisher should not offer it for picking.
+- The intake has no way to require a lifecycle identity.
+  A call that is answered and held again in the instant between the last check and the intake call could therefore receive the pick.
+  That interval is a few milliseconds and needs a competing answer and a re-hold inside it.
+- Only an actionable secondmate call carries its card in the bounded summary, and it shares the `FM_SNAPSHOT_SECONDMATE_DECISIONS` bound described under [Accepted limits](#accepted-limits).
 
 ## Reconcile: re-check reality, never a blind close
 
@@ -625,6 +676,24 @@ That suite drives its Lavish session through a protocol-shaped stub.
 `tests/fm-bearings-board-lavish-live-e2e.test.sh` is the default-on capability guard for the installed provider, and [`verification/process-event-sources.md`](verification/process-event-sources.md) owns the version-scoped evidence.
 [`verification/process-event-sources.md`](verification/process-event-sources.md) owns the process-event ownership and reclamation evidence exercised by `tests/fm-procevent.test.sh`.
 
+### Option card and pick suite
+
+`tests/fm-captain-call.test.sh` runs both scripts end to end in disposable homes with made-up tasks:
+
+- A card is refused for a task that is not an open captain call, defaults to not answerable, and publishes exactly its recorded fields.
+- A `merge` card, a `credential` card, and a card whose close mode is `release` are refused as answerable, and a record edited by hand to claim otherwise is not published.
+- A card with no type, no options, a reserved or repeated value, or an unusable label is refused.
+- A home publishes no card as answerable until its switch reads exactly `on`.
+- A released and re-held call leaves its earlier card stale.
+- The snapshot carries a current card in the main home and in a secondmate home.
+- An applied pick records the card's own value and label and a readable result.
+- A replayed answer id returns its recorded result, and a later answer for an answered call is superseded.
+- Every refusal leaves the call held and the backlog unchanged.
+- A pick bound to an earlier lifecycle is refused whether the publication, the card, or both are stale.
+- A secondmate-owned pick is applied in the owning home only.
+- An unreadable document applies and records nothing.
+- A run interrupted around the intake resumes to the true outcome with one resolution.
+
 ### Classifier and projection suites
 
 `tests/fm-classify-decision-key.test.sh` pins `status_key_closing_verb` itself.
@@ -644,7 +713,7 @@ The exact commands and their summarized outputs are recorded in the shipping PR'
 To refresh this record, run:
 
 - The four suites above: `tests/fm-captain-hold-lifecycle.test.sh`, `tests/fm-classify-decision-key.test.sh`, `tests/fm-fleet-snapshot-view.test.sh`, and `tests/fm-bearings-snapshot.test.sh`.
-- `tests/fm-send-resolve-key.test.sh`, `tests/fm-bearings-board.test.sh`, and `tests/fm-procevent.test.sh`.
+- `tests/fm-send-resolve-key.test.sh`, `tests/fm-bearings-board.test.sh`, `tests/fm-procevent.test.sh`, and `tests/fm-captain-call.test.sh`.
 - `bin/fm-lint.sh`.
 
 After a lavish-axi upgrade, run `FM_BEARINGS_LAVISH_LIVE=1 tests/fm-bearings-board-lavish-live-e2e.test.sh`.

@@ -10,7 +10,7 @@ Start with the directory layout, then use the setting reference for the behavior
 | Firstmate's code, private files, or project location | [FM_HOME](#fm_home) and [operational home layout](#operational-home-layout-and-state) |
 | Task windows and worker tools | [Runtime backend](#runtime-backend-configbackend--fm_backend) and [harness support](#harness-support) |
 | Worker permissions, accounts, or environment | [Codex approval review](#codex-automatic-approval-review), [Claude permission mode](#claude-permission-mode-configclaude-permission-mode), [Codex permission mode](#codex-permission-mode-configcodex-permission-mode), [persistent managed-policy failover](#persistent-managed-policy-failover), [worker account pin](#worker-account-pin-configclaude-account-configpi-account), [worker tool exclusions](#worker-tool-exclusions-configcrew-exclude-tools), [worker launch environment](#worker-launch-environment-configlaunch-env-allowlist), and its [Orca environment source](#orca-environment-source-configlaunch-env-tmux-session) |
-| Backlog, preferences, and memory | [Backlog backend](#backlog-backend-taskstoml--configbacklog-backend), [captain preferences](#captain-preferences-datacaptainmd--datacaptain-sharedmd), [external memory tiers](#external-memory-tiers-memory-layering-section), [record export](#record-export-configrecord-export-root), [startup memory budget](#startup-memory-budget-configstartup-memory-budget), and [context cap](#context-cap-configcontext-cap) |
+| Backlog, preferences, and memory | [Backlog backend](#backlog-backend-taskstoml--configbacklog-backend), [captain preferences](#captain-preferences-datacaptainmd--datacaptain-sharedmd), [external memory tiers](#external-memory-tiers-memory-layering-section), [record export](#record-export-configrecord-export-root), [captain-call answers](#captain-call-answers-configcaptain-call-answers), [startup memory budget](#startup-memory-budget-configstartup-memory-budget), and [context cap](#context-cap-configcontext-cap) |
 | Supervision and presentation | [Pi supervision branch](#pi-supervision-branch), [supervision host](#supervision-host-configsupervision-host), [warm-cache compaction](#warm-cache-compaction-configwarm-compact), and [Calm preference](#calm-preference-configcalm) |
 | Persistent secondmates | [Secondmate routes](#secondmate-routes-datasecondmatesmd) |
 | Review bots on owned GitHub pull requests | [Contribution review bots](#contribution-review-bots-configcontribution-review-bots) |
@@ -106,6 +106,7 @@ Each effective `FM_HOME` contains private operational directories.
 - Enabled extension working namespaces under `state/extensions/`.
 - Parent-side remote ledger copies under `state/secondmate-summary-cache/`.
 - One-shot Bearings reconcile requests under `state/reconcile-notify/`.
+- Captain-call option cards under `state/captain-calls/` (`bin/fm-captain-call.sh`) and option-pick results under `state/captain-call-answers/` (`bin/fm-captain-call-apply.sh`).
 - Private secondmate config-reread generations with their retry and quarantine state.
 - Per-task steering-inbox records under `state/<id>.inbox/` (`bin/fm-task-inbox-lib.sh`).
 - Parent-owned secondmate pending-reply records under `state/pending-replies/` (`bin/fm-pending-reply-lib.sh`).
@@ -862,6 +863,16 @@ The flag applies to teardown run by this home, including forced retirement of it
 Each opted-in archival prunes owned logs older than 30 completed days by mtime; housekeeping failures warn and never abort teardown.
 Age-based retention works independently of the selected backlog backend and keeps histories available for a predictable audit period.
 [`architecture.md`](architecture.md#task-status-archives) describes archive locations and isolation from live state; [`bin/fm-teardown.sh`](../bin/fm-teardown.sh) owns the mechanics.
+
+## Captain-call answers (config/captain-call-answers)
+
+The optional local, gitignored `config/captain-call-answers` file switches on answering this home's captain calls through an option-pick channel outside chat.
+It is on only when its first line is exactly `on`, set with `printf 'on\n' > "$FM_HOME/config/captain-call-answers"`; remove the file to switch it off.
+It is off by default, and any other content, an unreadable file, or a symlink reads as off.
+While it is off, every option card this home publishes carries `answerable: false` and `bin/fm-captain-call-apply.sh` refuses every pick for a call this home owns, and every pick at all when the invoking home is the one switched off.
+Switching it on applies nothing by itself, because nothing schedules that script.
+The switch is a home-local choice and is not inherited by secondmate homes, so a secondmate's calls stay in chat until its own home switches on.
+[`bin/fm-captain-call.sh`](../bin/fm-captain-call.sh) owns the switch and the remaining conditions on `answerable`; [`captain-hold-lifecycle.md`](captain-hold-lifecycle.md#option-cards-and-picks-made-outside-chat) describes the mechanism.
 
 ## Record export (config/record-export-root)
 
