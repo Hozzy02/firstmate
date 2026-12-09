@@ -49,6 +49,7 @@ case "$1 ${2:-}" in
     if [ "${FM_FAKE_HERDR_SERVER_DELAY:-0}" != 0 ]; then
       "$FM_FAKE_HERDR_REAL_SLEEP" "$FM_FAKE_HERDR_SERVER_DELAY"
     fi
+    printf '%s%s\n' "${FM_CREW_STATE_META_OVERRIDE-}" "${FM_CREW_STATE_STATUS_OVERRIDE-}" > "$state/$session.overrides"
     printf '%s\n' running > "$state/$session"
     ;;
   "status --json")
@@ -114,7 +115,9 @@ test_provision_run_and_guarded_teardown() {
   local name='' line_count status=0 stop_line delete_line
   name="fm-lab-behavior-$$"
   : > "$FAKE_LOG"
-  run_with_fake fm_herdr_lab_provision "$name" || fail "provision failed"
+  FM_CREW_STATE_META_OVERRIDE=/tmp/snapshot/task.meta FM_CREW_STATE_STATUS_OVERRIDE=/tmp/snapshot/task.status \
+    run_with_fake fm_herdr_lab_provision "$name" || fail "provision failed"
+  [ -z "$(cat "$FAKE_STATE/$name.overrides")" ] || fail "provision leaked snapshot overrides into the lab server"
   [ "$(cat "$FAKE_STATE/$name")" = running ] || fail "provision did not start the named lab session"
   assert_present "$TRIPWIRES/$name.fleet-state.json" "provision did not record the fleet-state tripwire"
 

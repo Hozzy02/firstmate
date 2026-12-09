@@ -434,7 +434,10 @@ fm_herdr_lab_provision() { # <session>
   else
     fm_herdr_lab_prepare "$name" || return 1
   fi
-  fm_herdr_lab_raw "$name" server >/dev/null 2>&1 &
+  {
+    unset FM_CREW_STATE_META_OVERRIDE FM_CREW_STATE_STATUS_OVERRIDE
+    fm_herdr_lab_raw "$name" server
+  } >/dev/null 2>&1 &
   server_pid=$!
   attempt=0
   max_attempts=300

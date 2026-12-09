@@ -91,6 +91,7 @@ case "$*" in
     ;;
   "server --session "*)
     printf 'pid=%s session=%s\n' "$$" "${3:-}" > "$FM_FAKE_STATE/started"
+    printf 'overrides=%s%s\n' "${FM_CREW_STATE_META_OVERRIDE-}" "${FM_CREW_STATE_STATUS_OVERRIDE-}" >> "$FM_FAKE_STATE/started"
     ;;
 esac
 exit 0
@@ -201,11 +202,13 @@ pass "holder processes expose their environment to the owner library"
 # --- no server: the guard becomes the server ---------------------------------
 
 new_case stopped
-guard
+guard FM_CREW_STATE_META_OVERRIDE=/tmp/snapshot/task.meta FM_CREW_STATE_STATUS_OVERRIDE=/tmp/snapshot/task.status
 expect_code 0 "$GUARD_RC" "the guard failed when no server owned the session"
 assert_started "the guard did not start the server when none owned the session"
 assert_not_contains "$(herdr_calls)" 'server stop' "the guard stopped something when no server owned the session"
 assert_contains "$GUARD_OUT" "no server owns session $SESSION" "the guard did not report the empty session"
+assert_grep 'overrides=' "$CASE_STATE/started" "the guard server environment was not recorded"
+assert_no_grep 'overrides=/tmp' "$CASE_STATE/started" "the guard leaked snapshot overrides into the server"
 pass "an empty session is started inside the launch agent"
 
 # --- an Aqua-born owner is left alone ----------------------------------------

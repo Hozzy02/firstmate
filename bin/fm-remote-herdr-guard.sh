@@ -66,6 +66,7 @@ status_running() { # <status-json>
 
 start_server() {
   log "starting the herdr server for session $SESSION inside this launch agent (pid $$)"
+  unset FM_CREW_STATE_META_OVERRIDE FM_CREW_STATE_STATUS_OVERRIDE
   exec "$HERDR_BIN" server --session "$SESSION"
 }
 
