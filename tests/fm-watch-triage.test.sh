@@ -2987,7 +2987,7 @@ WEDGE_GUARD_CRITICAL='printf "%s\n" "{\"name\":\"ticket\",\"status\":\"CRITICAL\
 test_wedge_escalation_backs_off_per_pane() {
   local dir state fakebin out capture window key
   local working='state: working · source: run-step · ci running'
-  window="test:fm-wedge"; key=$(printf '%s' "$window" | tr ':/.' '___')
+  window="test:fm-wedge"; key=$(watch_window_key "$window")
 
   # Two escalations already counted: the next needs four thresholds of idle
   # time, so a pane idle for two and a half is absorbed.
