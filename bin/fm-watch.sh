@@ -2123,7 +2123,8 @@ wedge_escalate_after() {  # <escalation-count-file>
   [ "$cap" -ge "$STALE_ESCALATE_SECS" ] || cap=$STALE_ESCALATE_SECS
   n=$(cat "$1" 2>/dev/null || true)
   case "$n" in ''|*[!0-9]*) return 0 ;; esac
-  while [ "$n" -gt 0 ] && [ "$WEDGE_ESCALATE_AFTER" -lt "$cap" ]; do
+  # A count too large for the shell to compare is unreadable too, quietly.
+  while [ "$n" -gt 0 ] 2>/dev/null && [ "$WEDGE_ESCALATE_AFTER" -lt "$cap" ]; do
     WEDGE_ESCALATE_AFTER=$((WEDGE_ESCALATE_AFTER * 2))
     n=$((n - 1))
   done
