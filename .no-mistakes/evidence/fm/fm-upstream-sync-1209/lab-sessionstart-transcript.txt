@@ -1,0 +1,18 @@
+ ▐▛███▛█   Claude Code v2.1.341
+▝▜██████▀  Sonnet 5.5 · Claude Max
+ ▝▝   ▝▝   ~/.no-mistakes/worktrees/3a2378ca6c3e/01M9FCQY06FBAG81F6ZSZW6HYT · /rc
+❯ Quote the first line of the Firstmate session start digest you received from your hooks, and its lock line. Do not run any commands.
+⏺ Captain, I can't quote either line, because no Firstmate session start digest reached me from the hooks.
+  The hook output I did receive was:
+  - A Fable allowance notice
+  - The chrome-devtools-axi summary
+  - The gh-axi summary
+  - A truncated lavish-axi session list (only its preview is visible to me)
+  - The superpowers introduction
+  None of the visible text includes a digest first line or a lock line. I haven't run the session start script, since you asked me not to run commands, so I don't know the lock state.
+✻ Worked for 5s · done 2:29 AM
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ 
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Sonnet 5.5 · ctx 14% · $0.17/55,519tok · 5h 63% · 7d 55% · fleet 4 run/15 decisions · Firstmate session start  · sid:531035
+  ⏵⏵ auto mode on (shift+tab to cycle)

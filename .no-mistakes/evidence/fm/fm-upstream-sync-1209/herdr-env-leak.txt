@@ -1,0 +1,4 @@
+# Server started by head adapter with FM_CREW_STATE_META_OVERRIDE, FM_CREW_STATE_STATUS_OVERRIDE, FM_HOME and control FM_LEAK_CONTROL set; env seen by a new pane:
+FM_LEAK_CONTROL=present
+END-OF-ENV
+randalwade@RW-MBP tmp %

@@ -1,0 +1,1331 @@
+FM_TEST_BEGIN 2026-12-10T07:21:43Z tests/fm-lint.test.sh family=pure-contract-unit expected_gate_skip=none
+FM_TEST_BEGIN 2026-12-10T07:21:43Z tests/fm-backend-herdr.test.sh family=backend-dispatch expected_gate_skip=none
+FM_TEST_BEGIN 2026-12-10T07:21:43Z tests/fm-x-mode.test.sh family=pr-forge expected_gate_skip=none
+FM_TEST_BEGIN 2026-12-10T07:21:43Z tests/fm-composer-lib.test.sh family=pure-contract-unit expected_gate_skip=none
+ok - fm_composer_classify_content: a bare shell prompt glyph (>/$/%/#) reads unknown, never empty
+ok - fm_composer_classify_content: stripped unbordered content is unknown except verified agent glyphs
+ok - fm_composer_classify_content: a bare shell prompt carrying a command is not empty
+ok - fm_composer_classify_content: a bare prompt glyph inside a bordered composer box reads empty (claude's own idle composer)
+ok - fm_composer_classify_content: agent prompt glyphs (❯ claude, › codex, ⟩ muse) read empty bordered or bare
+ok - fm_composer_classify_content: an empty composer reads empty
+ok - fm_composer_classify_content: idle matching is limited to proven placeholder positions
+ok - fm_composer_classify_content: idle matching preserves the caller's case mode
+ok - fm_composer_classify_content: real unsubmitted text reads pending (including a popup argument-hint fill)
+ok - matrix: claude's ❯+NBSP row reads empty on every profile in both locales (#1988)
+not ok - multiword named claude idle on herdr: expected empty, got 'unknown'
+FM_TEST_END 2026-12-10T07:21:48Z tests/fm-composer-lib.test.sh exit=1 duration_ms=4423 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T07:21:48Z tests/fm-herdr-lab.test.sh family=pure-contract-unit expected_gate_skip=none
+ok - fm-herdr-lab: names fail closed and require the lab prefix
+ok - fm-herdr-lab: names whose client socket path exceeds sun_path are refused
+ok - fm-herdr-lab: a server that fails at startup reports its error without the full wait
+ok - fm-herdr-lab: a noisy server leaves a bounded log
+ok - fm-herdr-lab: provision does not hold a captured output pipe open
+ok - fm-herdr-lab: provisioning, scoped calls, guarded teardown, and fleet tripwire are deterministic
+ok - fm-herdr-lab: run keeps the lab session a Herdr option before any -- delimiter
+ok - fm-herdr-lab: missing tripwire refuses teardown before any Herdr call
+ok - fm-herdr-lab: changed default fleet state is a hard failure
+ok - fm-herdr-lab: the default fleet session stays the recorded tripwire
+ok - fm-herdr-lab: a custom fleet session is recorded and compared like the default session
+ok - fm-herdr-lab: the fleet session can never be a lab or malformed session
+ok - fm-herdr-lab: Herdr calls never inherit the live pane's socket or pane identity
+ok - fm-herdr-lab: an owned stopped lab can re-provision safely
+ok - fm-herdr-lab: failed deletion retains ownership until absence is confirmed
+ok - fm-herdr-lab: timed-out provisioning cancels the launch before teardown
+ok - fm-herdr-lab: the viewer attaches only to a session this lab owns
+ok - fm-herdr-lab: timed-out viewer startup cancels its exact launcher
+ok - fm-herdr-lab: startup timeout allows launcher child escalation
+ok - fm-herdr-lab: viewer start requires an identity-matched owned process
+tests/fm-herdr-lab.test.sh: line 511: 22729 Terminated: 15          "$REAL_SLEEP" 20
+ok - fm-herdr-lab: viewer stop signals only recorded processes and confirms the detach
+ok - fm-herdr-lab: viewer ownership requires the recorded parent
+ok - fm-herdr-lab: interrupted viewer start cancels its launcher
+tests/fm-herdr-lab.test.sh: line 511: 64207 Terminated: 15          "$REAL_SLEEP" 20
+ok - fm-herdr-lab: teardown refuses to destroy a session an attached viewer still holds
+ok - fm-herdr-lab: unreadable detach results fail closed on running sessions
+ok - fm-herdr-lab: the viewer launcher refuses unsafe sessions and pidfiles
+FM_TEST_END 2026-12-10T07:29:04Z tests/fm-herdr-lab.test.sh exit=0 duration_ms=435426 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T07:29:04Z tests/fm-brief.test.sh family=pure-contract-unit expected_gate_skip=none
+ok - fm-x-poll is a hard no-op without a token (inert default)
+ok - fm-x-poll treats an explicitly empty env token as configured
+ok - fm-x-poll stays silent on HTTP 204 (the common case)
+ok - fm-x-poll lets an explicitly empty relay env override .env
+ok - fm-x-poll surfaces auth/config errors once and clears on recovery
+ok - fm-x-poll diagnostic markers use private guarded publication
+ok - fm-x-poll stashes the question and prints the compact marker
+ok - fm-x-poll wakes once per durable request offer across inbox cleanup
+ok - fm-x-poll retains offer claim diagnostics until recovery
+ok - fm-x-poll preserves in_reply_to conversation context in the inbox
+ok - fm-x-poll preserves inbound attachment URLs for the responder
+ok - fm-x-poll reports inbox commit failures without emitting a mention wake
+ok - fm-x-poll publishes inbox records only through private guarded artifacts
+ok - fm-x-poll requires a non-empty question before waking
+ok - fm-x-poll rejects an unsafe request_id (path-traversal guard)
+ok - fm-x-reply posts a request-bound answer and echoes only the request_id
+ok - fm-x-reply accepts the reply via --text-file and stdin (safe, unexpanded)
+ok - fm-x-reply exits non-zero on a non-2xx relay response
+ok - fm-x-reply cleans up auth header temp files on interrupted posts
+ok - fm-x-reply rejects missing arguments with a usage error
+ok - fm-x-reply --help makes image support discoverable
+ok - fm-x-reply rejects whitespace-only reply text
+ok - fm-x-reply refuses unknown options and surplus positionals before recording anything
+ok - fm-x-reply dry-run records the would-be reply and never posts
+ok - fm-x-reply dry-run works without a token
+ok - fm-x-reply honors FMX_DRY_RUN from .env
+ok - fm-x-reply lets an explicitly empty dry-run env override .env
+ok - fm-x-reply dry-run fails when it cannot record the preview
+ok - fm-x-reply dry-run publishes outbox records only through private guarded artifacts
+ok - fmx_split_thread: word-boundary, fence-aware, within-limit, numbered, lossless, capped
+ok - fm-x-reply keeps a concise reply as a single unnumbered tweet
+ok - fm-x-reply auto-splits a long reply into a numbered thread (texts[])
+ok - fm-x-reply uses the Discord inbox platform budget instead of the X tweet budget
+ok - fm-x-reply keeps numeric X requests on the X tweet budget
+ok - fm-x-reply prefers an explicit relay-provided reply limit
+ok - fm-x-reply rejects unsafe inbox context artifacts
+ok - fm-x-reply clamps a below-floor max to 50 characters
+ok - fm-x-reply posts a thread payload (texts[]) to the relay
+ok - fm-x-reply --image posts an image object on answer
+ok - fm-x-reply streams large image payloads outside curl argv
+ok - fm-x-reply dry-run records compact image metadata for threaded replies
+ok - fm-x-reply cleans image and payload temp files
+ok - fm-x-reply --image rejects missing and unsupported image paths clearly
+ok - fm-x-reply --followup posts to /connector/followup with the same request-bound body
+ok - fm-x-reply maps a followup_unavailable follow-up 409 to exit 9
+ok - fm-x-reply maps every follow-up 409 to exit 9 even without the marker
+ok - fm-x-reply treats answer-endpoint 409 as a generic failure
+ok - fm-x-reply --followup --image posts an image object
+ok - fm-x-reply --followup is accepted in any position and leaves the answer path default
+ok - fm-x-reply --followup dry-run marks the endpoint without changing the answer path
+ok - fm-x-reply --followup auto-splits a long follow-up into a marked thread
+ok - fm-x-reply followup dry-run keeps endpoint marker and compact image metadata
+ok - fm-x-poll records the durable per-request reply context from the relay payload
+ok - context registry publishes records only through private guarded artifacts
+ok - context registry reads only private single-link artifacts
+ok - private artifact publisher is compatible with the system bash path
+ok - context registry retention is bounded to the seven-day follow-up window
+ok - context registry rewrites preserve the first-seen timestamp
+ok - context retention starts only when a live initial answer succeeds
+ok - a delayed Discord follow-up stays one message after inbox cleanup via the durable registry
+ok - an X follow-up over 280 still splits correctly after inbox cleanup
+ok - every unresolved follow-up is refused before posting
+ok - a partial registry platform combines with the relay's authoritative budget
+ok - concurrent requests each recover their own platform/budget with no cross-overwrite
+ok - fm-x-dismiss clears the durable per-request context (a dismissed mention gets no follow-up)
+ok - fm-x-dismiss posts a request-bound dismiss and echoes only the request_id
+ok - fm-x-dismiss dry-run records the would-be body and never posts
+ok - fm-x-dismiss dry-run works without a token
+ok - fm-x-dismiss dry-run publishes outbox records only through private guarded artifacts
+ok - fm-x-dismiss exits non-zero on a non-2xx relay response
+ok - fm-x-dismiss exits non-zero on a transport failure
+ok - fm-x-dismiss rejects an unsafe request_id (path-traversal guard)
+ok - fm-x-dismiss rejects missing or extra arguments with a usage error
+ok - fm-x-dismiss refuses a dash-leading request_id before recording anything
+ok - fm-x-link records and refreshes the X-request link without disturbing meta
+ok - fm-x-link records Discord platform context so follow-ups keep the Discord budget
+ok - fm-x-link resolves the platform by request_id so a post-cleanup link keeps the Discord budget
+ok - fm-x-link warns loudly and the follow-up is held (not wrongly split) when the platform is unknown
+ok - fm-x-link paired carry flags preserve a prior task's follow-up binding onto a successor
+ok - fm-x-link recovery relink preserves Discord platform context after inbox drain
+ok - fm-x-link rejects malformed or unpaired carry flags
+ok - meta rewrites are independent of TMPDIR
+ok - x-lib meta helpers refuse a symlinked task record and leave its target untouched
+ok - fm-x-link rejects unsafe ids, missing meta, and missing arguments
+ok - fm-x-link keeps the plain missing-task error when no second mate is registered
+ok - fm-x-link refuses a second-mate-routed task and points at the promised-final path
+ok - fm-x-link points an unlocatable task at the promised-final path when second mates exist
+ok - fm-x-followup --check reports postable / not-linked correctly
+ok - fm-x-followup --check prunes a link past the 7-day window
+ok - fm-x-followup --check prunes a link that already reached the follow-up cap
+ok - fm-x-followup posts a follow-up, increments the counter, and keeps the link under the cap
+ok - fm-x-followup --final clears the link after one post regardless of the remaining count
+ok - fm-x-followup clears the link once the third follow-up reaches the cap
+ok - fm-x-followup --image forwards the attachment through fm-x-reply --followup
+ok - fm-x-followup keeps the link and counter when the post fails
+ok - fm-x-followup tombstones the link when a post-success counter write fails
+ok - fm-x-followup treats a relay cap/window rejection as an already-exhausted link, not a retry
+ok - fm-x-followup skips silently and clears the link past the 7-day window
+ok - fm-x-followup is a no-op for a task with no X link
+ok - fm-x-followup dry-run records the follow-up and increments the counter, keeping the link
+ok - fm-x-followup dry-run --final clears the link just as a live post would
+ok - fm-x-followup rejects malformed invocations
+ok - fm-x-followup refuses unknown options and surplus positionals without touching the link
+ok - bootstrap activates X mode from an .env token, idempotently
+ok - bootstrap ignores CDPATH when writing absolute FM_HOME into the durable X-mode poll shim
+ok - bootstrap reports missing X-mode dependencies before arming
+ok - bootstrap does not report X mode on when activation artifacts cannot be written
+ok - bootstrap rejects linked X artifacts without touching their targets
+ok - bootstrap is inert without a non-empty .env token (non-X users unaffected)
+ok - bootstrap preserves home-local watcher tuning and the arm hands it to the watcher
+ok - bootstrap cleans up X artifacts on opt-out and is silent once off
+ok - bootstrap reports failed X artifact cleanup on opt-out
+FM_TEST_END 2026-12-10T07:29:46Z tests/fm-x-mode.test.sh exit=0 duration_ms=482735 gate_skip=false
+ok - fm-brief: scaffolds leave the worker role scope to the launch boundary and keep the secondmate contract
+ok - fm-brief.sh: bash -n succeeds
+/private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w6/tmp/fm-brief.iSa5vW/heredoc-in-substitution.sh:2
+ok - fm-brief.sh: no heredoc is nested inside a command substitution (Bash 3.2 parse-safe)
+ok - fm-brief.sh: --help renders the complete header
+ok - fm-brief.sh: no-mistakes/direct-PR/local-only briefs generate cleanly
+ok - fm-brief.sh: --forge forgejo names tea in Rule 3, the direct-PR DOD, and the draft read-back, marks the delivery contract, and the closed set refuses everything else
+ok - fm-brief.sh: --forge external renders the no-push rule, the review contract, and the adapter, and refuses every impossible shape
+ok - fm-brief.sh: ship --mode is required and closed-set validated
+ok - fm-brief.sh: the explicit ship mode wins over the registered posture
+ok - fm-brief.sh: --yolo and scout/secondmate --mode are refused, never silently dropped
+ok - fm-brief.sh: faster paths use configured authority without stacked review
+ok - fm-brief.sh: no-mistakes DOD keeps its apostrophe prose and bans --yes outright
+ok - fm-brief.sh: no-mistakes DOD detects a green PR from the drive call, not a status poll
+ok - fm-brief.sh: PR-based done requires a non-draft PR; a deliberate draft declares a wait
+ok - fm-brief.sh: no-mistakes ask-user findings use one event plus a verbatim snapshot
+ok - fm-brief.sh: ship project-memory wording bounds edits to corrections of wrong information
+ok - fm-brief.sh: --herdr-lab emits the complete hard safety contract
+ok - fm-brief.sh: --herdr-lab uses its quoted Firstmate-owned helper path
+ok - fm-brief.sh: ship and scout scaffolds make omitted Herdr intent fail-visible
+ok - fm-brief.sh: the documented {TASK} and {FIRSTMATE_SPEC} fills cannot corrupt the Herdr safety gate
+ok - fm-brief.sh: Herdr lab contract covers scouts and rejects secondmate misuse
+ok - fm-brief.sh: --no-projects scaffolds a project-less charter and guards misuse
+ok - fm-brief.sh: every variant carries the brevity caps; charter carries the /clear rule
+ok - fm-brief.sh: marked requests preserve material reporting and make child results opt-in
+ok - fm-brief.sh: relative directory inputs ignore CDPATH, render stable absolute charter paths, or fail loudly
+ok - fm-brief.sh: custom pause verb renders in every scaffold
+ok - fm-brief.sh: ship and scout scaffolds declare a validation-round pause once, then hold it
+ok - fm-brief.sh: investigation and visual-review completions load the shared decision policy
+ok - fm-brief.sh: scouts may attest only their own empty inventory through the guarded command
+ok - fm-brief: scout and secondmate code paths still scaffold well-formed briefs
+ok - fm-brief.sh: scout Lavish hosting follows the bootstrap lavish-axi floor
+ok - fm-brief: inbox listing is silent on empty/absent inbox and numerically ordered
+ok - fm-brief: workers end the turn on a decision, wait in one bounded shell command, and never poll
+ok - fm-brief: without config/wait-no-turns the brief and drive text stay as they were
+ok - fm-brief: inbox guidance explains marked synthetic terminators in every scaffold
+ok - fm-brief.sh: the home brief include lands last on ship and scout, verbatim, and fails closed
+ok - fm-brief.sh: --base-branch records the base, targets the PR or local landing at it, and is refused only on a forge
+ok - fm-brief.sh: --closes renders only when set, names the Closes line under pr=manual, and refuses everything but a positive number
+ok - fm-brief.sh: --branch-prefix omitted defaults every ship mode to fm/<task-id>
+ok - fm-brief.sh: a --branch-prefix override renders identically across every generated section
+ok - fm-brief.sh: an empty --branch-prefix override resolves to a bare <task-id> branch
+ok - fm-brief.sh: --branch-prefix is refused on scout and secondmate scaffolds
+ok - fm-brief.sh: --branch-prefix value is validated against embedded spaces and a leading dash
+Switched to a new branch '$(touch${IFS}/private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w6/tmp/fm-brief.iSa5vW/branch-prefix-shell-safe-marker)brief-branch-safe-g3'
+ok - fm-brief.sh: ref-format-valid shell metacharacters stay literal in generated branch commands
+ok - fm-brief.sh: every crewmate scaffold forbids administering the shared worktree pool
+ok - fm-brief.sh: ship and scout scaffolds open with status-then-work
+ok - fm-brief.sh: status-then-work opening is off without config/brief-status-first
+ok - fm-brief.sh: repository positional is optional for scouts and required for ships
+ok - fm-brief.sh: a missing task id is refused for every brief kind
+FM_TEST_END 2026-12-10T07:30:47Z tests/fm-brief.test.sh exit=0 duration_ms=102966 gate_skip=false
+ok - fm_backend_herdr_version_check: accepts the current protocol (14)
+ok - fm_backend_herdr_version_check: refuses an old protocol loudly
+ok - fm_backend_herdr_version_check: refuses loudly when herdr is not installed
+ok - fm_backend_herdr_workspace_label: a primary home (no marker) resolves to 'firstmate'
+ok - fm_backend_herdr_workspace_label: a secondmate home (.fm-secondmate-home) resolves to '2ndmate-<id>'
+ok - fm_backend_herdr_workspace_label: trims whitespace around the marker's secondmate id
+ok - fm_backend_herdr_workspace_label: an empty marker file falls back to the primary label 'firstmate'
+ok - fm_backend_herdr_workspace_label: two different secondmate homes get two different, non-colliding labels
+ok - fm_backend_herdr_cli: sets HERDR_SESSION AND appends a trailing --session flag on every call
+ok - fm_backend_herdr_cli: a wedged herdr RPC is killed at the configurable FM_BACKEND_HERDR_CLI_TIMEOUT bound instead of hanging the caller
+ok - fm_backend_herdr_cli: FM_BACKEND_HERDR_CLI_TIMEOUT=0 disables the bound (a non-positive bound is not a bound)
+ok - fm_backend_herdr_agent_state: a wedged (bound-killed) RPC reads unreadable, never dead - never grounds for eviction
+ok - fm_backend_herdr_server_ensure: a bound-killed status RPC fails fast instead of relaunching and polling an unresponsive server
+ok - herdr client selection: a live pane behind a stale shadowing client reads alive
+ok - herdr recovery-grade read: a stopped server means missing there, and nowhere else
+ok - herdr stale registration: a shell-only pane with a lingering Pi record is agent-free with an explicit reason
+ok - herdr stale registration: no registered status can outrank a shell-only process view
+ok - herdr pane agent session: a resumable reference is reported with the agent label that reported it
+ok - herdr pane agent session: anything unresumable degrades to a nonzero read with no output
+ok - herdr stale registration: a registered agent with a live Pi foreground process still reads alive
+ok - herdr pane owns session: the foreground-occupant proof accepts only the real ancestry plus foreground group
+ok - herdr stale registration: only a shell-only pane demotes a registration
+ok - herdr stale registration: a transient prompt helper settles into stale-agent instead of reading live
+ok - herdr stale registration: an exhausted settle window still reads a non-shell foreground as live
+sh: line 1: 65082 Terminated: 15          '/private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w2/tmp/fm-backend-herdr-tests.mBlpSU/stale-reg-descendant-bin/pi' 300
+ok - herdr stale registration: an agent process outside the foreground group still counts as alive
+sh: line 1: 77823 Terminated: 15          '/private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w2/tmp/fm-backend-herdr-tests.mBlpSU/stale-reg-spaced-bin/Application Support/Some Dir/pi' 300
+ok - herdr stale registration: the descendant walk reads a spaced executable path whole
+ok - herdr stale registration: an unreadable process view refuses instead of guessing either way
+ok - herdr stale registration: an empty foreground list over a real shell is not unreadable, it settles via the descendant walk
+ok - herdr process state: every foreground process is read, with spaced and tabbed args intact
+ok - herdr process state: missing fields read empty and malformed views stay unreadable
+ok - herdr process state: a foreground of several shells still proves a shell-only pane
+ok - herdr process state: one sample costs the same jq calls for 1 or 8 foreground processes
+ok - herdr stale registration: presentation reclaim never closes a stale-registration pane
+ok - herdr projection abort cleanup reports success only when the task pane closed
+ok - herdr stale registration: busy_state proves a working record at process level before reporting busy
+ok - herdr client selection: one selected client is reused per process
+ok - herdr client selection: selected clients remain scoped to their session
+ok - herdr client selection: only protocol_mismatch triggers reselection; other failures pass through untouched
+ok - herdr client selection: the happy path makes no extra call
+ok - herdr client status: .server.compatible, legacy protocol equality, unknown, and stopped shapes all normalize
+ok - fm_backend_herdr_launcher_identity: a firstmate not running inside herdr has no launcher workspace to inherit
+ok - fm_backend_herdr_launcher_identity: HERDR_ENV=1 without a pane id selects the backend but binds no parent
+ok - fm_backend_herdr_launcher_identity: resolves the launcher's exact workspace even when a same-labeled workspace sorts first
+ok - fm_backend_herdr_launcher_identity: refuses a launcher pane that names a different herdr session
+ok - fm_backend_herdr_launcher_identity: refuses a claimed pane without exact server identity
+ok - fm_backend_herdr_launcher_identity: refuses a launcher pane whose injected socket belongs to another herdr server
+ok - fm_backend_herdr_launcher_identity: refuses as unreadable when the launcher's own pane was destroyed
+ok - fm_backend_herdr_launcher_identity: names a launcher pane id that resolves elsewhere or names no tab as stale and names the values to refresh
+ok - fm_backend_herdr_launcher_identity: refuses when the launcher's pane and tab disagree about their workspace
+ok - fm_backend_herdr_launcher_identity: refuses when the launcher's workspace is gone from its own session
+ok - fm_backend_herdr_workspace_ensure: places a worker in the launcher's exact workspace, not the first same-labeled one
+ok - fm_backend_herdr_workspace_ensure: refuses to guess between two same-labeled home workspaces
+ok - fm_backend_herdr_workspace_ensure: a --secondmate container resolves that home's own workspace, not the launcher's
+ok - fm_backend_herdr_container_ensure: surfaces the exact ambiguous-placement refusal instead of a generic failure
+ok - fm_backend_herdr_container_ensure: version-gates, starts the server, ensures the firstmate workspace, echoes session:workspace_id + the seeded default tab id
+ok - fm_backend_herdr_server_ensure: scrubs home and harness identity without disturbing unrelated environment or session routing
+ok - fm_backend_herdr_server_ensure: starts the server as a session leader, so herdr reports it as a detached server daemon
+ok - fm_backend_herdr_server_ensure: still starts a stopped server when no ownership marker is present
+ok - fm_backend_herdr_server_ensure: an externally managed server that stays down gets a bounded wait, no start, and an error naming its owner
+ok - fm_backend_herdr_server_ensure: a running externally managed server is used at once
+ok - fm_backend_herdr_server_ensure: a replacement marker makes it wait without starting, then proceed once the server is running
+ok - fm_backend_herdr_server_ensure: a running server is not used while a replacement marker remains
+ok - fm_backend_herdr_server_ensure: with no owner marker, a cleared replacement hands back to the Firstmate-owned start
+ok - fm_backend_herdr_server_ensure: a replacement that never ends fails naming its marker instead of starting or using a server
+ok - fm_backend_herdr_container_ensure: reuses an existing firstmate workspace without recreating it, and reports no seeded default tab (adopted, not created)
+ok - fm_backend_herdr_container_ensure: workspace create passes --no-focus
+ok - fm_backend_herdr_container_ensure: creates the workspace under the SECONDMATE home's own label, not 'firstmate'
+ok - fm_backend_herdr_create_task: prunes exactly the seeded default tab container_ensure identified, once the first real task tab exists
+ok - herdr repeated spawn/teardown: one persistent firstmate workspace reused, zero orphans, default tab pruned, create ran once
+ok - fm_backend_herdr_create_task: an ADOPTED workspace's pre-existing tab is never pruned (the created-vs-adopted gate)
+ok - fm_backend_herdr_create_task: the label-collision startup-workspace scenario (2026-07-02 incident) leaves the captain's live tab untouched
+ok - fm_backend_herdr_workspace_prune_seeded_default_tab: refuses to close the seeded default tab when its pane reports a working agent (defense in depth)
+ok - fm_backend_herdr_create_task: refuses a duplicate tab label (herdr's own tab create has no uniqueness check)
+ok - fm_backend_herdr_create_task: a same-labeled tab with a live (even idle) registered agent still refuses exactly as before
+ok - fm_backend_herdr_create_task: scans every same-labeled tab and refuses if any duplicate is live
+ok - fm_backend_herdr_create_task: closes and replaces a same-labeled tab whose pane is dead (pane_not_found)
+ok - fm_backend_herdr_create_task: closes and replaces a same-labeled tab whose pane is alive but hosts no registered agent (a restored plain shell)
+ok - fm_backend_herdr_create_task: closes every confirmed same-labeled husk only after creating the replacement
+ok - fm_backend_herdr_create_task: refuses success when a preexisting husk tab remains after replacement
+ok - fm_backend_herdr_create_task: refuses (fail-safe) rather than guessing when the duplicate's agent state cannot be classified confidently
+ok - fm_backend_herdr_create_task: creates the replacement tab BEFORE closing the husk tab, never the reverse
+ok - fm_backend_herdr_create_task: creates a tab and parses tab_id/pane_id from the JSON response, prunes nothing when no seeded tab id is given
+ok - fm_backend_herdr_create_task: tab create passes --no-focus
+ok - herdr presentation: a home that set nothing gets the projection by default at or above the floor
+ok - herdr presentation: an unconfigured home below the floor falls back flat with one naming warning
+ok - herdr presentation: an unreadable client release falls back flat instead of guessing
+ok - herdr presentation: a deliberate opt-in is never silently downgraded below the floor
+ok - herdr presentation: an explicit off opts the home out
+ok - herdr presentation: an unrecognized value warns and follows the default instead of failing a spawn
+ok - herdr presentation: the below-floor warning is one per home per release, not one per spawn
+ok - herdr presentation: warning marker publication is atomic, symlink-safe, and fails visible
+ok - herdr presentation: client and selected server floors compose conservatively without overriding explicit opt-in
+ok - herdr presentation floor: every measured release, and each signal alone, classifies correctly
+ok - herdr presentation floor: either signal alone can carry an above verdict, and each divergence is real
+ok - herdr presentation: config parsing separates a deliberate choice from an unconfigured default
+ok - herdr presentation journal: atomically publishes one non-authoritative 128-bit correlator and refuses overwrite
+ok - herdr presentation journal: version 2 binds exact home/endpoint/parent identities and advances atomically
+ok - herdr presentation create: exact response IDs yield one normal task pane with no workspace-close authority
+ok - herdr presentation create: concurrent same-label tabs are never prune targets
+ok - herdr presentation focus: snapshot requires one exact active workspace and tab
+ok - herdr presentation focus: exact pane close restores the exact prior workspace and tab
+ok - herdr presentation focus: cleanup refuses rather than close the tab a live client is viewing
+ok - herdr presentation focus: unexpected foreground-client reasons fail closed
+ok - herdr presentation focus: cleanup closes a persisted-focused tab when no live client is attached
+ok - herdr presentation focus: pane close fails when exact focus restoration fails
+ok - herdr presentation reclaim: live agent state at the close boundary refuses mutation
+ok - herdr presentation focus: active-tab attachment is rechecked after agent validation
+ok - herdr presentation focus: pre-close checkpoint catches a target focused during planning
+ok - herdr presentation focus: close preserves a live client that switches away from the target during planning
+ok - herdr presentation cleanup: emptying close behind focus ends the exact shell without a move or focus change
+ok - herdr presentation cleanup: emptying close before focus moves the doomed workspace to the end and ends its exact shell
+ok - herdr presentation cleanup: emptying close with the focused workspace last skips the move
+ok - herdr presentation cleanup: emptying close of the last workspace skips the move
+ok - herdr presentation cleanup: a non-emptying close stays plain with no proof, move, or signal
+ok - herdr presentation cleanup: no-move plain close requires structured pane removal
+ok - herdr presentation cleanup: an ambiguous workspace layout falls back to the plain close
+ok - herdr presentation cleanup: a failed repositioning move falls back to the plain close with a warning
+ok - herdr presentation cleanup: a pane with a live foreground process falls back to the plain close
+ok - herdr presentation cleanup: a transient prompt helper settles into the pane-death path instead of the plain close
+ok - herdr presentation cleanup: a SIGHUP-surviving shell is escalated to SIGKILL before giving up
+ok - herdr presentation cleanup: a failed pane-death close falls back to the plain close
+ok - herdr presentation cleanup: the exact-tab restore remains the backstop behind the pane-death close
+ok - herdr presentation cleanup: SIGKILL never reaches a pid the exact pane no longer owns
+ok - herdr presentation cleanup: every unconfirmed removal restores the exact original workspace order and reports failure
+ok - fm_backend_herdr_kill: one session lock covers the focus-safe emptying removal
+ok - fm_backend_herdr_kill: killing the focused workspace's tab keeps the legitimate plain close
+ok - endpoint confirmed-gone: only structured not-found permits record removal and ambiguous identity refuses
+ok - fm_backend_herdr_kill: unavailable session locks defer every pane close
+ok - herdr presentation focus: projected seeded pruning refuses the active tab
+ok - herdr presentation labels: └ concise-task · p:<full-token> for primary and secondmate children
+ok - herdr presentation ordering: exact new workspace appends to the primary block while focus and relative orders stay stable
+ok - herdr presentation ordering: protocol 22 appends a later child after the existing serialized child block
+ok - herdr presentation ordering: secondmate children append under their owning parent block
+ok - herdr presentation ordering: a group key places only the new workspace inside its group, untagged children stay ahead
+ok - herdr presentation ordering: a foreign legacy child is warning-only and read-only
+ok - herdr presentation ordering: intervening parent child blocks remain traversable
+ok - herdr presentation ordering: only the exact new id moves; human spaces keep relative order
+ok - herdr presentation ordering: move failure warns, returns success, and grants no cleanup authority
+ok - herdr presentation ordering: an ambiguous existing worker block is warning-only and read-only
+ok - herdr presentation ordering: the launcher's exact parent workspace id disambiguates a duplicated home label without moving anything
+ok - herdr presentation ordering: a foreign new-format child is warning-only and read-only
+ok - herdr presentation ordering: missing owning parent is warning-only and read-only
+ok - herdr presentation lock: one path per session/socket across homes
+ok - herdr presentation lock: null and missing socket paths fail closed
+ok - herdr presentation ordering: malformed socket metadata is warning-only and read-only
+ok - herdr presentation reclaim: legacy, cross-home, ambiguous, live/unknown, and focus-unknown cases refuse without mutation
+ok - herdr presentation reclaim: exact agent-free husk survives duplicate parent labels while its sibling stays untouched
+warning: 2 exact herdr presentation token matches for task-p3 are quarantined; inspecting only for duplicate-agent risk
+warning: quarantined herdr presentation for task-p3 is dead or agent-free; exact bound reclaim may proceed, otherwise spawning flat
+ok - herdr presentation recovery: duplicate-token inspection is read-only and live-agent risk refuses fallback
+ok - fm_backend_herdr_workspace_find: matches only THIS home's own label among several coexisting workspaces
+ok - fm_backend_herdr_list_live: scoped to this home's own workspace, never a sibling home's
+ok - fm_backend_herdr_parse_target: splits '<session>:<pane_id>' on the FIRST colon (pane_id itself contains one)
+ok - fm_backend_herdr_normalize_key: Enter/Escape/C-c map to herdr's verified enter/escape/ctrl+c
+ok - fm_backend_herdr_capture: caps a recent read to the pane viewport rows
+ok - fm_backend_herdr_capture: falls back to visible after an empty bounded recent read
+ok - fm_backend_herdr_capture: uses visible capture when viewport dimensions are unavailable
+ok - fm_backend_herdr_capture: ensures the session and preserves pane read failure
+ok - fm_backend_herdr_send_key: normalizes the key and targets the right pane
+ok - fm_backend_herdr_kill: calls pane close and stays best-effort on failure
+ok - fm_backend_herdr_current_path: reads pane foreground_cwd (the live running process), not the frozen creation-time cwd
+ok - fm_backend_herdr_busy_state: working -> busy
+ok - fm_backend_herdr_busy_state: done -> idle, blocked -> idle (surfaced like a stale pane, not suppressed as busy)
+ok - fm_backend_herdr_busy_state: unparseable/absent agent state reports unknown, the regex-fallback cue
+ok - fm_backend_herdr_composer_state: a bare '❯' composer row reads empty
+ok - fm_backend_herdr_composer_state: bright placeholder-like text stays pending rather than being mistaken for an idle ghost
+ok - fm_backend_herdr_composer_state: real composer text reads pending
+ok - fm_backend_herdr_composer_state: titled rounded top rule is a composer only under a cortex agent probe
+ok - fm_backend_herdr_composer_state: panes without a titled composer box make no second agent get call
+ok - fm_backend_herdr_composer_state: Grok's exact title overhang is empty while pending and unproved panes remain safe
+ok - fm_backend_herdr_composer_state: a slash-command popup's argument-hint placeholder still reads pending (the incident fix)
+ok - fm_backend_herdr_composer_state: reports unknown when the pane cannot be captured
+ok - fm_backend_herdr_composer_state: fails fast to unknown for inactive session without starting server
+ok - fm_backend_composer_state (herdr): piped probe on bad target does not hang EOF-sensitive readers
+ok - fm_backend_herdr_composer_state: reports unknown for bare shell prompts with no composer row
+ok - fm_backend_herdr_composer_state: a blocked pi pane parked on a prompt is not an empty composer
+ok - fm_backend_herdr_composer_state: a native idle Pi separator composer reads empty
+ok - fm_backend_herdr_composer_state: a dollar-first Pi status footer reads empty, not a dead shell
+ok - fm_backend_herdr_composer_state: real Pi composer text remains pending
+ok - fm_backend_herdr_composer_state: an incomplete lower Pi separator cannot inherit a stale empty row
+ok - fm_backend_herdr_composer_state: Pi separators never authorize working, non-Pi, unreadable, or over-tall targets
+ok - fm_backend_herdr_composer_state: a real-claude unbordered '❯' prompt row (no border box in view) reads empty
+ok - fm_backend_herdr_composer_state: a real-claude unbordered '❯ <text>' prompt row reads pending
+ok - fm_backend_herdr_composer_state: a live unbordered prompt row below a stale bordered decorative box still wins (not misread as the box's own row)
+ok - fm_backend_herdr_composer_state: claude's dim prompt-suggestion ghost (the overnight wedge shape) reads empty
+ok - fm_backend_herdr_composer_state: real typed text on the same claude prompt row still reads pending
+ok - fm_backend_herdr_composer_state: grok's dark-truecolor placeholder (the TRUECOLOR gap) reads empty
+ok - fm_backend_herdr_composer_state: grok's real bright typed input still reads pending
+ok - fm_backend_herdr_composer_state: a real-codex unbordered '›' prompt row reads empty
+ok - fm_backend_herdr_composer_state: a faint real-codex ghost suggestion reads empty
+ok - fm_backend_herdr_composer_state: non-faint codex prompt text still reads pending
+ok - fm_backend_herdr_wait_for_working: reports 'busy' immediately on the first poll, without spending the rest of the budget
+ok - fm_backend_herdr_wait_for_working: a slow transition landing on a later sample within one window is still caught (robust against the 'slow transition' failure direction)
+ok - fm_backend_herdr_wait_for_working: spreads six samples across the full budget endpoint without a final trailing sleep
+ok - fm_backend_herdr_wait_for_working: the confirmation budget keeps its interval under the comma-decimal locale ar_EG.UTF-8
+ok - fm_backend_herdr_send_text_submit: applies the herdr minimum confirmation budget before polling agent-state
+ok - fm_backend_herdr_wait_for_working: reports 'idle' (readable, genuinely not yet working) when 'busy' never appears
+ok - fm_backend_herdr_wait_for_working: reports 'unknown' (a hard read failure, not a timing race) only when EVERY poll in the window fails
+ok - fm_backend_herdr_wait_for_working: treats blocked as submit-active for confirmation without changing watcher busy-state semantics
+ok - fm_backend_herdr_send_text_submit: reports 'empty' once agent_status reports working after one Enter, without ever reading the composer
+ok - fm_backend_herdr_send_text_submit: reports 'pending' when agent_status stays idle and the composer still holds unsent text after retried Enters (swallowed)
+ok - fm_backend_herdr_send_text_submit: a failed literal send reports send-failed and replays the transport's stderr
+ok - fm_backend_herdr_send_text_submit: a slash-command popup's placeholder fill on Enter #1 never flips agent_status to working, so it does not short-circuit as submitted; Enter #2 is retried and lands it
+ok - fm_backend_herdr_send_text_submit: the Claude background-task exit picker gets no confirming Enter
+ok - fm_backend_send_text_submit (herdr): a picker behind a blocked verdict is named by the caller's next composer read
+ok - fm_backend_herdr_send_text_submit: a post-Enter blocked state confirms delivery without retrying into the prompt
+ok - fm_backend_herdr_send_text_submit: native working + proven pending after retries reports empty (queued Enter)
+ok - fm_backend_herdr_send_text_submit: a failed Enter cannot borrow preexisting working state as queued-delivery proof
+ok - fm_backend_herdr_send_text_submit: a failed Enter cannot borrow a later native transition as delivery proof
+ok - fm_backend_herdr_send_text_submit: idle native agent-state plus empty composer reports empty (landed Claude turn)
+ok - fm_backend_herdr_send_text_submit: idle native baseline uses a rendered busy footer to confirm a queued Enter
+ok - fm_backend_herdr_composer_state: cursor's mid-turn placeholder-plus-busy-token row reads pending (why delivery needs a separate signal)
+ok - fm_backend_herdr_rendered_busy_state: busy/idle/unknown from the rendered footer, with an unreadable pane never reading idle
+ok - fm_backend_herdr_send_text_submit: a rendered-footer idle-to-busy transition confirms delivery when native agent-state never reports idle
+ok - fm_backend_herdr_send_text_submit: an already-busy footer baseline is never accepted as proof that this Enter landed
+ok - fm_backend_herdr_send_text_submit: confirms submission via native agent-state alone, immune to a codex-style dynamic idle-tip composer that would have misread as 'pending' under the old composer-based confirmation
+ok - fm_backend_herdr_composer_state: a faint real-codex dynamic idle-tip composer row reads empty
+ok - fm_backend_composer_state (herdr): the pre-injection empty-box guard still refuses a genuinely non-empty composer, unaffected by the submit-confirmation change
+ok - fm_backend_herdr_send_text_submit: a slow transition landing on a later sample within one Enter's budget is confirmed WITHOUT sending a needless extra Enter
+ok - fm_backend_herdr_send_text_submit: reports 'send-failed' when the literal send-text call itself errors
+ok - fm_backend_herdr_send_text_submit: reports 'unknown' when the post-Enter agent-get read fails (never retries past an unreadable target)
+ok - fm_backend_herdr_send_text_submit: an unreadable composer stops Enter retries after native status stays idle
+ok - fm_backend_herdr_send_text_submit: a 1500-character payload a Claude composer still holds is submitted whole
+ok - fm_backend_herdr_send_text_submit: a long payload whose Claude composer kept only the tail is not submitted, is cleared, and reports send-failed
+ok - fm_backend_herdr_send_text_submit: a refused suffix whose clear cannot be verified reports unknown, not send-failed
+ok - fm_backend_herdr_send_text_submit: a refused 480-character suffix wrapped over five rows is cleared one row per Ctrl+U and reports send-failed
+ok - fm_backend_herdr_send_text_submit: after a refused suffix is cleared, a resend starts from an empty Claude composer and submits only the message
+ok - fm_backend_herdr_send_text_submit: a Claude composer holding leftover text is refused before anything is typed
+ok - fm_backend_herdr_send_text_submit: a matching head in the transcript does not prove the current composer
+ok - fm_backend_herdr_send_text_submit: an away-mode digest and a marked steer are submitted when Claude's read-back only drops U+2063
+ok - fm_backend_herdr_send_text_submit: dropping U+2063 does not let a marked digest missing its head be submitted
+ok - fm_backend_herdr_composer_state: a slash-command popup cannot hide a typed composer
+ok - fm_backend_herdr_send_text_submit: a typed slash command hidden behind its popup is still proven and submitted
+ok - fm_backend_herdr_composer_content: Claude 2.1.291's marked popup row is not read as the typed command
+ok - fm_backend_herdr_send_text_submit: a slash command behind Claude 2.1.291's marked popup row is proven and submitted
+ok - fm_backend_herdr_send_text_submit: with Claude 2.1.291's popup on screen a suffix, a placeholder plus remainder, or a prefix is still refused and cleared
+ok - fm_backend_herdr_send_text_submit: a typed slash command Claude draws in muted truecolor grey is proven and submitted
+ok - fm_backend_herdr_send_text_submit: a lone paste placeholder still submits the full long payload
+ok - fm_backend_herdr_send_text_submit: a lone multi-line paste placeholder still submits the long multi-line payload
+ok - fm_backend_herdr_send_text_submit: a paste placeholder followed by a literal remainder is not submitted and is cleared
+ok - fm_backend_herdr_send_text_submit: three paste placeholders with no literal remainder submit the long payload
+ok - fm_backend_herdr_send_text_submit: non-Claude and unidentified panes keep the pre-proof type-then-Enter behavior
+ok - fm_backend_validate: herdr is a known backend (P2)
+ok - fm_backend_busy_state: tmux (no native primitive) always reports unknown, preserving the P1 regex-only path
+error: unknown backend 'bogus' (known: tmux herdr zellij orca cmux paseo rex t3code tern hc)
+ok - fm_backend_composer_state dispatches every backend to its named thin classifier, unknown for unrecognized backends
+ok - fm-peek/fm-send: explicit stale targets matching metadata use the recorded backend
+ok - fm_backend_herdr_normalize_event routes through the shared record with an empty from_status
+ok - fm_backend_herdr_escalation_marker keys the dedupe marker exactly like the watcher's .stale-<key>
+ok - fm_backend_herdr_apply_transition: blocked dedupe starts only after explicit commit
+ok - fm_backend_herdr_apply_transition: a working edge clears the marker so the next ->blocked re-escalates
+ok - fm_backend_herdr_clear_transition removes task-owned dedupe state
+ok - fm_backend_herdr_apply_transition: idle/done (defer) and unknown/empty (fallback) take no fast action
+ok - fm_backend_herdr_wait_transition: a home with no herdr panes falls back to polling (rc 2)
+ok - fm_backend_herdr_wait_transition: below-capability protocol/schema falls back to polling (rc 2)
+ok - fm_backend_herdr_wait_transition: reconnect level-reconcile returns an uncommitted blocked pane
+ok - fm_backend_herdr_wait_transition: subscribes before reconnect level-reconcile
+ok - fm_backend_herdr_wait_transition: a still-blocked, already-escalated pane is not re-delivered on reconnect
+ok - fm_backend_herdr_wait_transition: a streamed ->blocked edge returns the record sub-poll
+ok - fm_backend_herdr_wait_transition: streamed working clears the marker, idle/done are deferred (clean timeout)
+ok - fm_backend_herdr_wait_transition: a reader/subscribe failure falls back to polling (rc 2)
+ok - fm_backend_herdr_wait_transition: Bash 3.2-safe bad-ack path closes fd 9 and removes its FIFO
+ok - fm_backend_herdr_wait_transition: stock macOS Bash clean timeout closes fd 9 and returns 1
+FM_TEST_END 2026-12-10T07:39:44Z tests/fm-backend-herdr.test.sh exit=0 duration_ms=1080572 gate_skip=false
+ok - both millisecond clocks parse dot, comma, and Arabic decimal separators
+ok - fm-lint.sh --help reports the complete executable interface
+ok - fm-lint.sh --list-files reports the complete shell inventory
+ok - canonical lint partitions preserve complete source-aware coverage and reject weakened modes
+ok - fm-lint.sh --fast disables ShellCheck extended analysis
+ok - fm-lint.sh keeps full ShellCheck analysis by default in CI
+ok - fm-lint.sh rejects explicit --fast mode in CI
+ok - fm-lint.sh --fast catches an ordinary shell lint defect
+ok - fm-lint.sh pins an explicit ShellCheck version (0.11.0)
+ok - ShellCheck installer retries a transient download failure
+ok - ShellCheck installer skips download when the pinned binary is already present
+ok - ShellCheck installer selects the official archive, URL, and checksum per OS/arch
+ok - ShellCheck installer rejects a wrong checksum
+ok - ShellCheck installer falls back to shasum -a 256 when sha256sum is absent
+ok - ShellCheck installer prefers sha256sum when both hashers are present
+ok - ShellCheck installer rejects an unsupported OS or architecture
+ok - missing ShellCheck fails closed
+ok - fm-lint.sh refuses to lint under a non-pinned ShellCheck version
+ok - fm-lint.sh catches a real lint defect the old no-op gate passed
+ok - fm-lint.sh rejects direct Beads CLI invocations in firstmate core
+ok - fm-lint.sh enforces backend purity for explicit core paths
+ok - fm-lint.sh ignores ambient ShellCheck options
+ok - fm-lint.sh passes a clean fixture
+ok - jobs=1 and jobs=2 preserve deterministic diagnostics, failures, cleanup bounds, and quiet telemetry
+ok - jobs=1 and jobs=2 stop complete worker trees with and without telemetry
+ok - SKIP (host cannot enforce the bounded envelope): root deadline kill check
+ok - SKIP (host cannot enforce the bounded envelope): memory-limit death check
+ok - memory failures retry without source following, exclude cross-file codes, and preserve a real fallback finding
+ok - SKIP (host cannot enforce the bounded envelope): fallback deadline check
+ok - explicit memory evidence outranks findings and signal reasons (modes: 0)
+ok - OOM words in a source excerpt or a root path never classify a root as memory
+ok - FM_LINT_REQUIRE_BOUNDS refuses missing enforcement and proceeds when enforceable
+ok - SKIP (host cannot enforce the bounded envelope): pinned memory-envelope check
+ok - the roots sidecar and telemetry record the run's final exit status
+ok - the retained sidecar records each root's lifecycle with a mode, reason, and duration
+ok - seeded dispatcher, adapter, production-owner, and test-local diagnostics preserve parity
+ok - fm-lint.sh changed mode lints only the changed canonical file
+ok - fm-lint.sh forces a full lint in CI even when the local diff would be empty
+ok - fm-lint.sh forces a full lint when HEAD is on main
+ok - fm-lint.sh explicit paths bypass changed-file mode selection
+ok - lint timing summaries keep exact fractions for dot, comma, and Arabic decimal separators
+ok - fm-lint.sh non-dot decimal locale check has no such locale installed here
+ok - fm-lint.sh: a private mode that does not exit is refused instead of running as the lint owner
+ok - fm-lint.sh exits 0 with a note when the local branch has no changed lint targets
+ok - fm-lint.sh --list-files reports the would-be changed set in changed mode
+ok - fm-lint.sh changed mode drops source following and excludes cross-file codes
+ok - fm-lint.sh changed mode invokes ShellCheck once per root
+ok - fm-lint.sh CI keeps source following without the local exclusion list
+ok - fm-lint.sh on main keeps source following without the local exclusion list
+ok - fm-lint.sh without a merge-base keeps source following without the local exclusion list
+ok - fm-lint.sh explicit paths keep source following
+ok - fm-lint.sh --fast on a local branch keeps source following
+ok - fm-lint.sh changed mode excludes cross-file codes that explicit paths still report
+ok - fm-lint.sh --changed in CI keeps source-aware analysis on the changed set
+ok - fm-lint.sh --changed upgrades to full lint when lint definition files change
+ok - fm-lint.sh --changed upgrades to full lint when a sourced helper changes
+ok - fm-lint.sh --changed upgrades to full lint when a sourced helper is deleted
+ok - fm-lint.sh --changed upgrades to full lint when a sourced helper is renamed
+ok - fm-lint.sh --changed upgrades to full lint when a lint definition file is renamed
+ok - fm-lint.sh treats an empty --changed partition as a successful no-op that still writes telemetry
+not ok - tests/fm-lint.test.sh exceeded the per-script bound of 1500s and was terminated
+FM_TEST_END 2026-12-10T07:46:45Z tests/fm-lint.test.sh exit=124 duration_ms=1502352 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T07:46:46Z tests/fm-watch-triage.test.sh family=watcher-wake-lock expected_gate_skip=none
+FM_TEST_BEGIN 2026-12-10T07:46:46Z tests/fm-watch-wedge-cap.test.sh family=watcher-wake-lock expected_gate_skip=none
+FM_TEST_BEGIN 2026-12-10T07:46:47Z tests/fm-watch-arm.test.sh family=watcher-wake-lock expected_gate_skip=none
+FM_TEST_BEGIN 2026-12-10T07:46:47Z tests/fm-wake-queue.test.sh family=watcher-wake-lock expected_gate_skip=none
+not ok - first inbox wake did not surface
+FM_TEST_END 2026-12-10T07:47:37Z tests/fm-watch-arm.test.sh exit=1 duration_ms=49481 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T07:47:37Z tests/fm-watch-triage-busy.test.sh family=watcher-wake-lock expected_gate_skip=none
+ok - branch grant release lock acquisition: failure
+ok - branch grant deactivate lock acquisition: failure
+ok - branch grant activate lock acquisition: failure
+ok - branch grant publish lock acquisition: failure
+ok - branch grant release lock acquisition: success
+ok - branch grant deactivate lock acquisition: success
+ok - branch grant activate lock acquisition: success
+ok - branch grant publish lock acquisition: success
+ok - an abandoned same-process lock hold is reclaimed; a parent's live hold is not
+ok - a lock wait gives up once its directory is gone
+ok - a lock wait returns within its bound once its directory is removed
+ok - without BASHPID a subshell cannot release or reclaim its parent lock and owns its own hold
+ok - bounded acquire hands ownership to the waiting caller after contention
+not ok - presentation lock delayed the drain for 8s
+FM_TEST_END 2026-12-10T07:48:03Z tests/fm-wake-queue.test.sh exit=1 duration_ms=74725 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T07:48:03Z tests/fm-turnend-guard.test.sh family=watcher-wake-lock expected_gate_skip=none
+ok - fm_supervision_unhealthy: false with no state/*.meta at all
+ok - fm_supervision_unhealthy: true with in-flight task and no beacon ever
+ok - fm_supervision_unhealthy: true with in-flight task and a beacon far outside the grace window
+ok - fm_supervision_unhealthy: false with in-flight task and a fresh beacon
+ok - fm_supervision_status: FM_SUP_QUEUE_PENDING tracks state/.wake-queue
+ok - fm_supervision_needed: X-mode relay poll needs supervision
+ok - fm_supervision_unhealthy: source-only home needs supervision
+ok - fm_supervision_needed: a registered custom check needs supervision with no task in flight
+ok - fm_supervision_needed: a registered check whose bytes drifted still needs supervision
+ok - fm_supervision_needed: false for a check.sh with no registration binding
+ok - fm_supervision_needed: a task PR poll without a trust binding is not a registered custom check
+ok - fm_supervision_status: the relay shim is not counted as a registered custom check
+ok - fm-turnend-guard: silent no-op with nothing in flight
+ok - fm-turnend-guard: blocks when a fresh beacon has no live watcher lock
+ok - fm-turnend-guard: non-Claude path blocks a source-only home
+ok - fm-turnend-guard: blocks on a dead watcher lock even when the beacon is fresh
+ok - fm-turnend-guard: silent no-op with a live watcher lock and fresh beacon
+ok - fm-turnend-guard: healthy non-Claude harness paths ignore Claude episode contention
+ok - fm-turnend-guard: blocks on a live watcher lock with an ancient beacon
+ok - fm-turnend-guard: blocks with the exact required reason in the primary when unhealthy
+ok - fm-turnend-guard: blocks from active FM_HOME state, not only repo-root state
+ok - fm-turnend-guard: X-mode repair reason sources the cadence config
+ok - fm-turnend-guard: X-mode-only supervision remains guarded in default mode
+ok - fm-turnend-guard: registered-check-only supervision is named in the block banner
+ok - fm-turnend-guard: ignores stale repo-root state when FM_HOME is set
+ok - fm-turnend-guard: uses FM_STATE_OVERRIDE ahead of FM_HOME/state
+ok - fm-turnend-guard: stop_hook_active=true always allows the stop (never blocks twice in one turn)
+ok - fm-turnend-guard: blocks a blind turn end in a secondmate's own home (.fm-secondmate-home no longer excludes it)
+ok - fm-turnend-guard: idle-by-default - silent in a secondmate home with nothing in flight
+ok - fm-turnend-guard: stop_hook_active=true allows the stop in a secondmate home (never blocks twice in one turn)
+ok - fm-turnend-guard: secondmate deferred-death recovery - silent while watched, forces re-arm once the watcher exits
+ok - fm-turnend-guard: inert in a secondmate's own child worktree (linked git worktree) even when unhealthy
+ok - fm-turnend-guard: blocks a blind turn end in a treehouse-leased LINKED secondmate home (marker force-include)
+ok - fm-turnend-guard: an invalid (empty) marker cannot spoof inclusion; linked worktree stays exempt
+ok - fm-turnend-guard: a non-ASCII marker cannot spoof inclusion; linked worktree stays exempt
+ok - fm-turnend-guard: inert in a crewmate/scout task worktree (linked git worktree) even when unhealthy
+ok - fm-turnend-guard: fails open (never blocks) when jq is missing
+ok - fm-turnend-guard: silent no-op on empty stdin
+not ok - hook took 3s, expected well under a second (generous 3s CI margin)
+FM_TEST_END 2026-12-10T07:49:17Z tests/fm-turnend-guard.test.sh exit=1 duration_ms=73604 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T07:49:17Z tests/fm-codex-stop-park.test.sh family=watcher-wake-lock expected_gate_skip=none
+ok - an unconfigured home keeps the foreground checkpoint and every park hook is inert
+ok - the park admits numeric releases >=0.163.0 and fails closed on other version output
+ok - the single-flight claim admits one park, which delivers its wake through the native queue
+ok - a Stop that meets a delivered park's claim held 1s waits for its release and rearms
+ok - a Stop that meets a delivering park's claim held 4s waits for its release and rearms
+ok - a failed native queue delivery latches the session to foreground fallback
+ok - a latched fallback does not force a Stop turn when nothing needs supervision
+ok - a queued result left when supervision ends is delivered once and recorded as delivered
+ok - a failed final delivery of a queued result latches the session to foreground fallback
+ok - an empty queue when supervision ends records idle with no delivery
+ok - a repeated arm failure latches the session to foreground fallback
+ok - a session resumed under a replaced Codex process re-registers with the lock its digest re-takes, parks quietly, and delivers one wake
+ok - resume re-registration refuses a live foreign owner, an unsupported release, a latched fallback, a non-TUI session, another session's Stop, and a lock taken elsewhere
+ok - a delayed resume waits for the lock claim and leaves the winning session's registration intact
+not ok - owned: a session start owning the lock must not wait for the claim (elapsed=3): session-start=0
+elapsed=3
+capable=0
+holder=0
+FM_TEST_END 2026-12-10T07:53:33Z tests/fm-codex-stop-park.test.sh exit=1 duration_ms=255009 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T07:53:33Z tests/fm-watch-wedge-cap-unconfigured-parity.test.sh family=watcher-wake-lock expected_gate_skip=none
+tests/fm-watch-wedge-cap-unconfigured-parity.test.sh: line 116: cap_args[@]: unbound variable
+not ok - busy-rung1: watcher did not settle (bin): 
+tests/fm-watch-wedge-cap-unconfigured-parity.test.sh: line 116: cap_args[@]: unbound variable
+not ok - busy-rung1: watcher did not settle (bin): 
+diff: : No such file or directory
+not ok - unconfigured-home ladder diverged from upstream main:
+--- upstream trace: 
+--- branch trace:   
+--- diff:
+
+FM_TEST_END 2026-12-10T07:53:51Z tests/fm-watch-wedge-cap-unconfigured-parity.test.sh exit=1 duration_ms=18041 gate_skip=false
+1..109
+tests/wake-helpers.sh: line 342: 50495 Terminated: 15          PATH="$fakebin:$PATH" FM_STATE_OVERRIDE="$state" FM_CREW_STATE_BIN="$fakebin/fm-crew-state.sh" FM_POLL=1 FM_SIGNAL_GRACE=1 FM_CHECK_INTERVAL=999999 FM_HEARTBEAT=999999 FM_SECONDMATE_LIVENESS_SECS=99999999 "$@" "$WATCH" > "$out"
+tests/wake-helpers.sh: line 342: 65757 Terminated: 15          PATH="$fakebin:$PATH" FM_STATE_OVERRIDE="$state" FM_CREW_STATE_BIN="$fakebin/fm-crew-state.sh" FM_POLL=1 FM_SIGNAL_GRACE=1 FM_CHECK_INTERVAL=999999 FM_HEARTBEAT=999999 FM_SECONDMATE_LIVENESS_SECS=99999999 "$@" "$WATCH" > "$out"
+ok - legacy-colliding endpoints wake independently and never revert to legacy memory
+ok - a 180-byte session and 64-byte task retain bounded markers and produce a stale wake
+ok - punctuation, percent escapes and Unicode have distinct stable filename keys
+ok - opted-in current stream silence uses inspection delay across changing panes; disabled, tool, and foreign phases do not
+ok - model progress extends only opted-in bounds and obsolete stream episodes reset before legacy fallback
+watcher: recovery state could not be persisted; retaining stale lock evidence
+not ok - recovery publication wait not exercised
+FM_TEST_END 2026-12-10T08:00:23Z tests/fm-watch-triage.test.sh exit=1 duration_ms=815408 gate_skip=false
+1..41
+ok - TERM stops a watcher blocked inside a poll and still runs its cleanup
+watcher: recovery state could not be persisted; retaining stale lock evidence
+ok - TERM stops a watcher whose downtime-marker lock is held, retaining stale evidence
+ok - the cleanup marker-lock bound is decimal and zero falls back to the default
+ok - a busy worker below the turn-age bound remains working with no escalation
+ok - a busy worker with a stable pane hash still escalates once its completed-turn age reaches the bound
+ok - a busy worker whose pane hash changes every poll still escalates once its completed-turn age reaches the bound
+ok - touching a busy worker's completed-turn marker resets the age and prevents an old-age escalation
+ok - native progress resets busy age without a completed turn or notification
+ok - repeated busy turn-age escalations reuse the existing escalation counter and demand deep inspection at the threshold
+ok - the production default busy-turn-age bound is 3600s (5min under does not wedge, 66min over does)
+ok - a busy pane under a declared pause is rechecked on the long cadence, and lifting the pause restores the wedge escalation
+ok - away mode hands a busy declared pause to the daemon as a plain stale, and lifting the declaration restores the wedge escalation
+ok - away mode wakes the daemon once per declaration for a busy pane whose footer ticks on every capture
+ok - matching non-terminal stale suppressors repair missing or corrupt stale-since timers
+ok - a quiet pane writing its own worktree is deferred, while one writing nothing still wedge-escalates on the unchanged schedule
+ok - a write deferral re-surfaces once on the bounded pause cadence, so a churning worktree cannot stay invisible
+ok - a secondmate's own home supervision churn is not crew write evidence, so a pane recording that home keeps the unchanged escalation schedule
+ok - an idle-window timer repair drops a finished write-deferral chain, so the next deferral gets a fresh re-surface window
+ok - both first-sight paths through a captain-relevant status drop a finished write-deferral chain with the idle window
+ok - triage log capping handles wc byte counts with leading spaces
+not ok - the fixture captured no process-event result
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w11/tmp/fm-watch-triage-busy-tests.dfFXQ7/procevent-delivery/state: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w11/tmp/fm-watch-triage-busy-tests.dfFXQ7/procevent-delivery: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w11/tmp/fm-watch-triage-busy-tests.dfFXQ7: Directory not empty
+FM_TEST_END 2026-12-10T08:01:02Z tests/fm-watch-triage-busy.test.sh exit=1 duration_ms=803910 gate_skip=false
+ok - FM_WEDGE_MAX_ESCALATIONS=0 keeps the cap inert and never writes a cap marker
+ok - wedge cap fires PERMANENTLY-WEDGED at FM_WEDGE_MAX_ESCALATIONS and writes the window-scoped cap marker
+ok - subsequent polls on the same hash stay silent while the window-scoped cap marker stands
+ok - the window-scoped cap marker silences a hash-churning pane across all post-cap polls
+not ok - watcher did not exit on wedge round: 
+FM_TEST_END 2026-12-10T08:01:40Z tests/fm-watch-wedge-cap.test.sh exit=1 duration_ms=891800 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T08:01:40Z tests/fm-agy-harness.test.sh family=pure-contract-unit expected_gate_skip=none
+FM_TEST_BEGIN 2026-12-10T08:01:41Z tests/fm-classify-decision-key.test.sh family=pure-contract-unit expected_gate_skip=none
+ok - the in-memory whole-file fold matches the text-set fold in membership and order
+ok - a stated [key=X] opens X whether it precedes or follows the verb colon
+ok - a keyless needs-decision still opens and closes the default key
+ok - a resolution closes its decision regardless of either line's key position
+ok - blocked [key=X] opens X in both key positions
+ok - two colon-form keyed decisions never collapse into one shared bucket
+ok - a [key=x] mentioned mid-note is prose, never an opened or closed key
+ok - a malformed stated key is rejected in both positions, never folded as default
+ok - status_line_verb strips every bracket tag before the colon, in any order, and recovers the bare verb
+ok - a [corr=...] tag ahead of [key=...] no longer swallows the verb: opens and closes under the stated key
+ok - a [corr=...] tag with no stated key opens under 'default', exactly like a bare needs-decision line
+ok - a [key=x] tag alone (no corr tag) still opens x - no regression from the tag-stripping fix
+ok - blocked/resolved parse their bare verb with any bracket-tag order preceding the colon
+ok - the incremental fold matches the full fold across appends in both key positions
+ok - status_key_closing_verb separates resolution, durable transfer, and still-open
+ok - status_key_closing_verb reports the last real transition, in either key position
+ok - per-key reads retain resolutions without subprocess work growing with unrelated history
+ok - overridden resolve and durable-transfer verbs still close keys behind unrelated history
+ok - per-key filtering retains ship/scout terminals, reopenings, and secondmate blockers
+ok - prose without a colon cannot impersonate a ship or scout terminal declaration
+ok - a stated default retraction closes its decision and leaves an unrelated keyless wait standing
+ok - a declared wait outlives answers for other keys beyond the event window, and its own resolved line retracts it
+ok - only a colon-bearing or keyed line is a decision transition in the fold
+ok - a recorded line stays recorded across a later resolve
+FM_TEST_END 2026-12-10T08:04:06Z tests/fm-classify-decision-key.test.sh exit=0 duration_ms=144232 gate_skip=false
+ok - fm-harness.sh: ancestry detects a natively-named agy command
+ok - fm-harness.sh: ancestry detects the antigravity command name
+ok - fm-harness.sh: ancestry rejects unrelated agy mentions
+ok - fm-harness.sh: no inherited launcher marker claims the agy identity
+ok - fm-control-lib: agy mechanics are Escape once, no clear key, and /quit
+ok - fm-busy-lib: only the pinned esc-to-cancel row carries the agy busy verdict
+ok - fm-composer-lib: agy delivery signatures never cross harnesses
+ok - fm-busy-lib: agy classifies busy on its marker and unknown without it
+ok - bin/fm-agent-process-lib.sh: agy is an agent, fragments are not
+ok - herdr exit detection: done with a live registry and an agy process view stays live and refuses replacement
+ok - herdr exit detection: a registered status over a shell-only pane is stale-agent and still refuses closing
+ok - herdr exit detection: a registered pane with an agy foreground stays live however its shell ranks
+ok - herdr exit detection: only a positively unregistered pane is agent-free
+ok - herdr exit detection: malformed and failed reads stay unknown
+ok - fm-spawn: agy launch carries brief, model, effort, and autonomy with cleared markers
+ok - fm-spawn: agy omits xhigh from the launch but records it in task metadata
+ok - fm-spawn: an unlisted agy model refuses before pane creation
+ok - fm-spawn: an unreachable agy listing establishes nothing and launches
+not ok - the model probe was not cut off by its bound (took 44s)
+FM_TEST_END 2026-12-10T08:06:14Z tests/fm-agy-harness.test.sh exit=1 duration_ms=272221 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T08:06:14Z tests/fm-teardown.test.sh family=pr-forge expected_gate_skip=none
+ok - teardown leaves opencode's busy plugin in the returned pool worktree as on main
+ok - hidden untracked work is refused before return while a clean control returns
+ok - content fallback distinguishes unavailable Git proof, containment, conflicts, and unlanded content
+orca/reap-refusal: teardown_exit=1 replay_exit=0 metadata_after_replay=retained backlog_after_replay=in_flight
+tmux/reap-refusal: teardown_exit=1 replay_exit=0 metadata_after_replay=retained backlog_after_replay=in_flight
+ok - post-reap proof retains late work and retry records on ordinary and Orca paths, preserving clean/force/scout behavior
+ok - status archival is opt-in and preserves the complete log
+ok - a status log archived by record hygiene survives the next status-archive teardown
+ok - config-absent teardown does not read or invoke record export
+ok - unopted teardown ignores symlinked config when record export is absent
+ok - teardown commits the record archive before deleting sources and fails closed when export cannot commit
+ok - forced secondmate teardown exports task records from the child sub-state
+ok - record export waits for endpoint quiescence and retry captures records changed after refusal
+ok - forced secondmate retirement preserves two descendant levels and refuses linked child directories
+ok - local missing-status retirement stays lock-free without creating an archive
+ok - reused task IDs never overwrite archives and retention removes only old owned logs
+ok - archive sources and directories reject symlinks; pruning never follows children links
+ok - failed archive publication preserves presentation and watcher bookkeeping
+ok - cursor retirement failure removes its archive so retry publishes one history
+ok - archive publication and cold logs never re-wake or re-present
+ok - retention failures warn without aborting unrelated teardown
+ok - a missing teardown startup source refuses before cleanup
+ok - an unreadable teardown startup source refuses before cleanup
+ok - a missing adapter sibling refuses before cleanup
+ok - a forced descendant with a missing adapter sibling refuses before cleanup
+ok - a forced secondmate with a missing own adapter sibling refuses before child cleanup
+ok - present required sources still reach the ordinary teardown refusal
+ok - local-only worktree with HEAD on a fork remote is torn down and the home summary is refreshed
+ok - teardown closes its own backlog item before reporting success
+ok - teardown removes the task's mid-task escalation check and rate-limit record
+ok - teardown closes a landed Gerrit task with its change URL as a note and a GitHub task with --pr
+ok - teardown closes a landed GitLab task with its merge request URL as a note and GitHub and Forgejo tasks with --pr
+ok - teardown honors config/backlog-backend=manual and still finishes cleanly
+ok - local-only worktree with truly unpushed work is refused (safety preserved)
+ok - local-only worktree with work merged into local main is torn down (no regression)
+ok - local-only landed check reads the recorded base branch, not the clone's default-branch record
+ok - teardown leaves a merge cleanup request for the detached cleanup that owns it
+ok - work landed on another origin branch from another clone is proven after a refresh
+ok - a failed refresh refuses and names the remote it could not reach
+ok - commits on no remote branch still refuse after a successful refresh
+ok - uncommitted work refuses even when the commits have landed
+ok - a file saved during the refresh refuses teardown and survives
+ok - a project with no remote refuses as before and fetches nothing
+ok - the refresh keeps a dropped branch's tracking ref even with fetch.prune set
+ok - work the tracking refs already show adds no network call
+ok - a hung refresh is cut off at its bound and refuses
+ok - commits held only by the no-mistakes gate are not refreshed into landed
+ok - no-mistakes worktree with HEAD on origin is torn down (no regression)
+ok - no-mistakes worktree with genuinely unlanded work is refused (safety preserved)
+ok - branch pushed only to the no-mistakes mirror is refused as unlanded
+ok - local-only worktree with unpushed work is torn down under --force (escape hatch)
+ok - fm-pr-check publishes the PR-ready line on a secondmate's parent channel once
+ok - fm-pr-check withholds the PR-ready line until checks are green when config/ready-after-green is present
+ok - fm-pr-check releases the PR-ready line on a checks-green report that carries surrounding text
+ok - a secondmate home's teardown delivers the child's final line or refuses until it can
+ok - teardown completes when an exact busy-state sidecar is already absent
+ok - teardown retires a polytoken task's generated worktree wiring on pool return
+ok - teardown never deletes a tracked .polytoken hook layer
+ok - teardown never deletes a .polytoken hook layer firstmate did not generate
+ok - teardown scopes .polytoken wiring removal to polytoken tasks
+ok - herdr teardown removes pane-owned escalation dedupe state
+ok - herdr flat teardown refuses before returning the isolated copy under lock contention and the retry completes cleanly
+ok - herdr flat teardown never erases records when pane presence is unparseable
+ok - herdr flat teardown preflight refuses before every destructive change
+ok - herdr teardown refuses a foreign-owned per-account namespace (owner-shim arms need the non-Darwin stat branch; skipped on Darwin)
+ok - forced secondmate teardown preflights every Herdr child before cleanup mutation
+ok - forced secondmate teardown holds every descendant lifecycle and metadata lock
+ok - forced secondmate teardown retains Herdr child identity until exact pane disappearance
+ok - forced teardown retains a nested secondmate home and its grandchild's Herdr identity when the grandchild close is unconfirmed
+ok - herdr projection teardown retires its journal only after confirming the exact recorded pane is gone
+ok - herdr projection teardown retains every record when post-close presence is unknown
+ok - herdr projection teardown surfaces failed focus restoration without turning confirmed cleanup into a hard failure
+ok - herdr projection teardown closes its exact pane, restoring focus, before returning the copy that holds its shell
+ok - herdr projection teardown retains the task, pane shell, and leased copy after a refused close
+ok - teardown retires the task's own watcher markers and orphaned presentation journal, leaving other tasks' markers alone
+ok - teardown retains a presentation journal bound to a pane other than the closed endpoint
+ok - teardown retires a v1 presentation journal once its token workspace is confirmed gone
+ok - teardown retains a v1 presentation journal while its token workspace is still present
+ok - teardown retains a v1 presentation journal when the workspace query is ambiguous
+not ok - tests/fm-teardown.test.sh exceeded the per-script bound of 1500s and was terminated
+FM_TEST_END 2026-12-10T08:31:15Z tests/fm-teardown.test.sh exit=124 duration_ms=1500548 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T08:31:15Z tests/fm-secondmate-harness.test.sh family=secondmate expected_gate_skip=none
+FM_TEST_BEGIN 2026-12-10T08:31:15Z tests/fm-remote-job.test.sh family=secondmate expected_gate_skip=none
+FM_TEST_BEGIN 2026-12-10T08:31:15Z tests/fm-secondmate-safety.test.sh family=secondmate expected_gate_skip=none
+FM_TEST_BEGIN 2026-12-10T08:31:15Z tests/fm-secondmate-restart.test.sh family=secondmate expected_gate_skip=none
+ok - default: result and command samples use 0.25 seconds; dispatcher uses four 0.05-second waits then one second
+ok - legacy: result and command samples use 0.07 seconds; dispatcher uses four 0.07-second waits then one second
+ok - active: result and command samples use 0.12 seconds; dispatcher uses four 0.07-second waits then one second
+ok - default queue and execution bounds independently cover long polls
+ok - lock and claim owner identity stays locale-invariant (fa_IR)
+ok - operator PATH excludes a symlinked local bin
+ok - operator PATH honors nvm defaults with a deterministic fallback
+ok - operator PATH resolves the authorized Nix profile bin link
+ok - operator PATH orders discovered tool installs deterministically
+ok - the worker preserves bounded argv and stdin in an empty environment
+ok - the worker passes USER and LOGNAME through only when set
+ok - active jobs keep the worker ready for concurrent requests
+ok - ensure replaces a live worker after its code changes
+ok - worker identity binds the canonical configured code root
+ok - stale ownership is reclaimed without signaling a reused pid
+ok - the worker enforces the job timeout and publishes its result
+ok - the worker expires queued jobs before they can mutate
+not ok - queue time consumed the second job's execution timeout
+FM_TEST_END 2026-12-10T08:32:29Z tests/fm-remote-job.test.sh exit=1 duration_ms=73815 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T08:32:29Z tests/fm-secondmate-sync.test.sh family=secondmate expected_gate_skip=none
+ok - T1 persist is a gate, and asks for open records and task status only
+ok - T2 the mate persists before anything is stopped
+ok - T2b an arrived persist answer is resolved before timeout
+ok - T2c a reply between the preliminary scan and timeout decision wins
+ok - T3 a runtime that cannot prove a restart falls back to the re-read message
+ok - T4 every named mate is accounted for, including one this home does not know
+ok - T5 a refused restart leaves the mate running and reports an unknown outcome
+ok - T8 a local restart re-resolves this home's pin and reports the runtime that came up
+ok - native Ultra survives local restart and the remote restart transport
+ok - T6 a remote mate restarts through the host-local control plane over the fm-on hop
+ok - T6a a remote mate with a per-mate override restarts onto that override, not the default pin
+ok - T6b a remote mate with no override line still restarts onto the default pin
+ok - T6d a legacy pin file still restarts the mate onto its first line
+ok - T6c an unreadable per-mate pin falls back to the re-read path with its agent left running
+ok - T7 an unreachable host is reported honestly instead of claimed as reloaded
+ok - T9 the persist gate retains its explicitly allocated correlation
+ok - T10 pending persist answers are polled as one fleet
+ok - T11 post-stop restart failure is never misreported as a nudge
+ok - T12 relaunch waits do not block fleet persistence polling
+ok - T13 a dead restart worker cannot hang the parent
+ok - T14 a result published during reaping is honored
+ok - T15 an already-current live mate is named by the update pass and genuinely restarted
+ok - T16 an already-current mate with an unprovable runtime keeps the honest nudge path
+ok - T17 a context-cap restart keeps the persist gate, names its reason, and never nudges
+ok - T17 a T3 mate is routed to the re-read message by both passes, never restarted
+# all fm-secondmate-restart tests passed
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state/sm1.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state/sm1.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state/sm1.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state/sm1.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state/sm1.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state/sm1.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state/sm1.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state/sm1.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state/sm1.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state/sm1.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state/sm1.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state/sm1.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state/sm1.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state/sm1.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state/sm1.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state/sm1.git-hooks: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home/state: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133/home: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/unknown-2133: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state/sm1.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state/sm1.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state/sm1.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state/sm1.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state/sm1.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state/sm1.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state/sm1.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state/sm1.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state/sm1.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state/sm1.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state/sm1.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state/sm1.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state/sm1.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state/sm1.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state/sm1.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state/sm1.git-hooks: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home/state: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307/home: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/answer-at-timeout-decision-12307: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state/sm1.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state/sm1.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state/sm1.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state/sm1.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state/sm1.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state/sm1.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state/sm1.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state/sm1.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state/sm1.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state/sm1.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state/sm1.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state/sm1.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state/sm1.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state/sm1.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state/sm1.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state/sm1.git-hooks: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home/state: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202/home: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/already-current-19202: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state/sm1.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state/sm1.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state/sm1.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state/sm1.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state/sm1.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state/sm1.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state/sm1.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state/sm1.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state/sm1.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state/sm1.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state/sm1.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state/sm1.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state/sm1.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state/sm1.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state/sm1.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state/sm1.git-hooks: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home/state: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510/home: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/native-local-2510: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state/sm1.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state/sm1.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state/sm1.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state/sm1.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state/sm1.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state/sm1.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state/sm1.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state/sm1.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state/sm1.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state/sm1.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state/sm1.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state/sm1.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state/sm1.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state/sm1.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state/sm1.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state/sm1.git-hooks: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home/state: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367/home: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/pin-4367: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state/sm2.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state/sm2.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state/sm2.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state/sm2.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state/sm2.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state/sm2.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state/sm2.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state/sm2.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state/sm2.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state/sm2.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state/sm2.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state/sm2.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state/sm2.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state/sm2.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state/sm2.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state/sm2.git-hooks: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home/state: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022/home: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/relaunch-polling-6022: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state/sm1.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state/sm1.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state/sm1.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state/sm1.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state/sm1.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state/sm1.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state/sm1.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state/sm1.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state/sm1.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state/sm1.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state/sm1.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state/sm1.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state/sm1.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state/sm1.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state/sm1.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state/sm1.git-hooks: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home/state: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624/home: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/order-18624: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state/sm1.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state/sm1.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state/sm1.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state/sm1.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state/sm1.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state/sm1.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state/sm1.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state/sm1.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state/sm1.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state/sm1.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state/sm1.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state/sm1.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state/sm1.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state/sm1.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state/sm1.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state/sm1.git-hooks: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home/state: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492/home: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/post-stop-22492: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state/sm1.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state/sm1.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state/sm1.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state/sm1.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state/sm1.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state/sm1.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state/sm1.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state/sm1.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state/sm1.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state/sm1.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state/sm1.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state/sm1.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state/sm1.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state/sm1.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state/sm1.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state/sm1.git-hooks: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home/state: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878/home: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/arrived-at-bound-15878: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state/sm2.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state/sm2.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state/sm2.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state/sm2.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state/sm2.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state/sm2.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state/sm2.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state/sm2.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state/sm2.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state/sm2.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state/sm2.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state/sm2.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state/sm2.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state/sm2.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state/sm2.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state/sm2.git-hooks: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home/state: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986/home: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/concurrent-waits-17986: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state/sm1.git-hooks/pre-rebase: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state/sm1.git-hooks/pre-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state/sm1.git-hooks/pre-auto-gc: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state/sm1.git-hooks/pre-merge-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state/sm1.git-hooks/post-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state/sm1.git-hooks/sendemail-validate: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state/sm1.git-hooks/applypatch-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state/sm1.git-hooks/prepare-commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state/sm1.git-hooks/post-checkout: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state/sm1.git-hooks/post-applypatch: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state/sm1.git-hooks/post-rewrite: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state/sm1.git-hooks/commit-msg: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state/sm1.git-hooks/pre-push: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state/sm1.git-hooks/post-merge: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state/sm1.git-hooks/pre-commit: Permission denied
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state/sm1.git-hooks: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home/state: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894/home: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R/ctxcap-restart-1894: Directory not empty
+rm: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-test-run.3BOVhX/w21/tmp/fm-secondmate-restart.sIg98R: Directory not empty
+FM_TEST_END 2026-12-10T08:36:59Z tests/fm-secondmate-restart.test.sh exit=0 duration_ms=343538 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T08:36:59Z tests/fm-secondmate-liveness.test.sh family=secondmate expected_gate_skip=none
+ok - T1 updated: a behind home fast-forwards to the primary's local HEAD
+ok - T2 current: an already-current home is a no-op and reports no instruction change
+ok - T3 dirty: an uncommitted home is skipped, its edit preserved
+ok - scratchpad2/ does not mark a secondmate home dirty for the sync guard
+ok - T4 diverged: a home that is not an ancestor of the primary's HEAD is skipped
+ok - T5 in-flight: a home on a feature branch is skipped, its work preserved
+ok - T6 no fetch: the local-HEAD sync never invokes git fetch
+ok - T7 sweep nudges on a real instruction change only, but still fast-forwards
+ok - T8 bootstrap sweeps live homes and sends exactly one marked nudge for the instruction change
+ok - T8a bootstrap nudge send respects FM_STATE_OVERRIDE
+ok - T8f bootstrap nudge retry rejects malformed marker ids
+ok - T8c failed bootstrap nudge is surfaced and recorded for retry
+ok - T8d bootstrap nudge retry is idempotent after success
+ok - T8e bootstrap nudge retry refuses a changed home instead of guessing
+ok - T8b a stale herdr endpoint cannot lose a durably enqueued nudge, and fm-<id> resolves through post-respawn metadata
+ok - T9 bootstrap surfaces a skipped dirty live secondmate home
+ok - T10 spawn fast-forwards a secondmate worktree to the primary's local HEAD before launch
+ok - T11 spawn warns when pre-launch sync is skipped
+ok - T12 gitignored marker: a freshly seeded home reads clean to fleet-sync and the ff sweep
+ok - T13 gitignored marker: an existing marker-only-dirty home converges, then reads clean
+ok - T14 marker tolerance does not mask a genuinely dirty home
+ok - R1 a remote home ahead of the host's Firstmate copy still advances to the primary's commit
+ok - R1b a remote sync names exactly which instruction paths its advance changed
+ok - R2 a missing target is imported from the host's Firstmate copy without moving it
+ok - R3 a target neither side holds is imported from the home's own origin
+ok - R4 an already-present target advances the home with no fetch available
+ok - R5 a target neither the host copy nor the origin holds skips with an actionable reason
+ok - R6 dirty, diverged, and feature-branch remote homes skip and are left untouched
+ok - R7 a sync with no target still follows the host's own refreshed Firstmate copy
+ok - R8 session start converges a remote home on the primary's default-branch commit
+ok - R10 a host too old for a parent-targeted sync is reported with the command that fixes it
+ok - R11 a remote home is nudged only for an owed reread or a real instruction change, never for a cut-off attempt that changed nothing
+ok - R9 a remote launch leaves the home on the parent's commit while an ordinary spawn follows its own checkout
+# all fm-secondmate-sync tests passed
+FM_TEST_END 2026-12-10T08:37:25Z tests/fm-secondmate-sync.test.sh exit=0 duration_ms=296395 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T08:37:25Z tests/fm-on.test.sh family=secondmate expected_gate_skip=none
+ok - fm-on --stdin preserves argv, stdin, stdout, stderr, and exit status without shell interpretation
+ok - fm-on defaults the remote command's stdin to /dev/null
+ok - fm-on arms bounded SSH connect and dead-peer detection windows by default (connect=15s, dead-peer=15s x 3 = 45s)
+ok - fm-on's connect timeout and dead-peer detection windows are env-overridable
+ok - fm-on rejects invalid connect timeout and dead-peer settings before launching ssh
+ok - fm-on fails fast within bounded connect timeout against a silent loopback peer
+ok - the fixed entrypoint runs every command in the worker's explicit environment
+tests/fm-on.test.sh: line 346: NVM_CHILD_DIRS[@]: unbound variable
+FM_TEST_END 2026-12-10T08:37:59Z tests/fm-on.test.sh exit=0 duration_ms=33611 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T08:37:59Z tests/fm-startup-memory-budget.test.sh family=secondmate expected_gate_skip=none
+ok - primary bootstrap materializes only the visible default and preserves valid captain choices
+ok - budget parser accepts one exact positive value and rejects malformed or unsafe inputs
+ok - budget accounting sums the three startup files and reports safe failures
+ok - budget propagation converges through config push with exact rereads, absence, and safe rejection
+# all fm-startup-memory-budget tests passed
+FM_TEST_END 2026-12-10T08:38:41Z tests/fm-startup-memory-budget.test.sh exit=0 duration_ms=41513 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T08:38:41Z tests/fm-shared-captain-inheritance.test.sh family=secondmate expected_gate_skip=none
+ok - FM_HOME parameterizes data and state paths
+ok - fm-lock status is scoped per home
+ok - seed allows overlapping project clone lists and drops the owns/owner routing
+ok - home-seed validation rejects registry records no operational parser can consume
+ok - home seeding refuses broken registry symlinks before provisioning
+ok - home seeding refuses unreadable registries before provisioning
+ok - home seed validation rejects duplicate home routes
+ok - home seed validation rejects duplicate id routes
+ok - home seed validation rejects nested home routes
+leased worktree for dash
+ok - home seeding durably leases treehouse-acquired dash homes under the secondmate id
+ok - home seeding returns rejected acquired homes through treehouse
+ok - home seed rollback warns when treehouse-acquired return fails
+ok - home seeding leaves unsafe acquired active homes untouched
+ok - home seeding rolls back failed clone attempts without residue
+ok - home seeding refuses direct seed without filled charter text
+ok - home seeding refuses unfilled placeholder charters
+ok - home seeding refuses empty normalized charter fields
+ok - home seeding scaffolds, registers, and spawns a project-less home end to end
+ok - secondmate spawn resolves home validation and projects from punctuated registry fields
+ok - secondmate spawn refuses ambiguous, supplied-home, and metadata-home registry bindings
+ok - home seeding validates reused project-less charters before mutation
+ok - home seeding refuses project-less conversion of a populated home
+ok - home seeding handles spaced project names in project-less refusal and registry queries
+ok - home seeding refuses project-less homes whose projects directory cannot be inspected
+ok - home seeding refuses project-less homes with symlinked projects directories
+ok - home seeding refuses project-less homes with non-directory projects paths
+ok - home seeding refuses project-less homes whose project registry cannot be inspected
+ok - home seeding fails loudly on accidental project omission and rejects mixed --no-projects
+ok - home seeding refuses local-only projects
+ok - home seeding refuses a registry entry whose posture does not resolve
+ok - home seeding refuses registry delimiter home paths
+ok - home seeding refuses active home and repo root
+ok - home seeding refuses homes marked for another id
+ok - home seeding refuses homes registered to another id
+ok - home seeding refuses same-id reassignment to a different home
+ok - home seeding refuses registered home overlaps
+ok - remote-backed subhome seeding requires a source origin
+ok - remote-backed subhome seeding validates existing destination origins
+ok - home seeding resolves relative source origins against the source project
+ok - home seeding skips initialized existing no-mistakes clones
+ok - home seeding refuses uninitialized existing no-mistakes clones
+ok - home seeding refuses project destinations outside the subhome
+ok - home seeding refuses operational directories outside the subhome
+ok - home seeding refuses symlinked and non-regular leaf files
+ok - home reseeding preserves and enforces the durable parent binding
+ok - secondmate spawn validates homes before launch
+ok - secondmate spawn refuses operational directories outside the subhome
+ok - fm-send refuses a bare firstmate window with no metadata in this home
+ok - secondmate teardown retires empty homes and releases routing
+ok - the supervision branch cannot retire a secondmate and leaves it fully intact
+ok - secondmate teardown refuses ambiguous and identity-mismatched registry bindings
+ok - normal secondmate teardown sweeps its own state despite a foreign state override
+ok - secondmate teardown preserves state when process-event sweeping is unavailable
+ok - later teardown refusals preserve active process-event sources
+ok - force teardown sweeps nested secondmate homes before deletion
+ok - force teardown preserves nested process-event restoration status and recovery state
+ok - secondmate teardown refuses to hide failed leased-home return
+ok - secondmate teardown raw-removes plain-clone homes, including a leaked read-only strip dir
+ok - secondmate force teardown discards child work
+ok - forced secondmate teardown refuses duplicated descendant pool slots
+ok - secondmate force teardown preserves child worktree after unproven lock refusal
+ok - force teardown allows non-state operational directory symlinks inside the subhome
+ok - force teardown refuses operational directory symlinks outside the subhome
+ok - secondmate teardown refuses homes containing registered nested homes
+ok - secondmate teardown refuses nested homes from the child registry
+ok - force teardown validates subhome before child cleanup
+ok - forced teardown refuses a non-directory descendant state path
+ok - forced teardown refuses a symlinked descendant state path
+ok - forced teardown locks a descendant whose state directory was absent
+ok - forced teardown refuses while a fresh task is being published in the home
+ok - a fresh spawn refuses to publish while a forced teardown owns the task set
+ok - a fresh spawn refusal identifies another spawn as the task-set holder
+ok - a fresh remote secondmate spawn refuses while the task set is owned
+ok - force teardown refuses child worktrees inside the active home
+ok - force teardown refuses child worktrees inside the firstmate repo
+ok - force teardown refuses unregistered child worktree paths
+ok - secondmate teardown path-boundary matrix refuses unmarked/ancestor/active-descendant/repo-descendant homes
+ok - idle kind=secondmate pane is healthy and not stale
+ok - secondmate charter brief is idle by default and does not self-initiate work
+ok - fm-backlog-handoff aborts atomically on unmatched, in-flight, and unregistered targets
+ok - fm-backlog-handoff refuses Done items under whitespace section headings and unsafe homes
+FM_TEST_END 2026-12-10T08:38:45Z tests/fm-secondmate-safety.test.sh exit=0 duration_ms=450110 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T08:38:45Z tests/fm-remote-herdr-guard.test.sh family=secondmate expected_gate_skip=none
+ok - holder processes expose their environment to the owner library
+ok - an empty session is started inside the launch agent
+ok - launchd and worker markers require gui-domain launchctl proof
+ok - background, inherited-XPC, SSH-born, SSH-descended, and unprovable owners are taken over when the operator authorizes it
+ok - a live PID cannot revive a missing or mismatched process-start identity
+ok - a login, KeepAlive, or automatic start never takes over a foreign server, and an authorization is honored once
+ok - a running session with no provable owner is taken over rather than trusted
+ok - a host without lsof cannot prove an Aqua birth, so the session is taken over
+ok - a foreign server that never releases the socket yields exit 1 so launchd retries
+ok - the guard starts as soon as the foreign server releases the socket
+ok - argument errors are refused before any herdr call
+FM_TEST_END 2026-12-10T08:39:02Z tests/fm-remote-herdr-guard.test.sh exit=0 duration_ms=16466 gate_skip=false
+ok - shared captain first copy, unchanged copy, and source-only edit stay quiet
+ok - shared captain true divergence after inherit is still quarantined
+ok - interrupted publication that already matches source heals without quarantine
+ok - remote receiver accepts a source-only edit quietly and still quarantines real drift
+ok - shared captain drift is quarantined collision-safely and repeated convergence is idempotent
+ok - missing primary shared file mirrors absence only after quarantining a local copy
+ok - unsafe shared captain artifacts are rejected and failure restores read-only mode
+ok - spawn convergence point propagates data/captain-shared.md from FM_DATA_OVERRIDE
+ok - bootstrap convergence point propagates data/captain-shared.md from FM_DATA_OVERRIDE
+ok - fm-config-push convergence point updates changed shared captain source bytes from FM_DATA_OVERRIDE
+ok - fm-config-push source-only edit after inherit stays quiet
+ok - session-start digest renders data/captain-shared.md with the shared read-only label
+ok - the header check names the first required phrase it did not find, without widening the accept set
+# all fm-shared-captain-inheritance tests passed
+FM_TEST_END 2026-12-10T08:39:33Z tests/fm-shared-captain-inheritance.test.sh exit=0 duration_ms=51777 gate_skip=false
+ok - fm_backend_tmux_agent_state: separates live, dead, missing, ambiguous, and unreadable
+ok - fm_backend_tmux_agent_state: rejects malformed targets before probing tmux
+ok - fm_backend_herdr_agent_state: preserves missing/no-agent/live/unknown husk behavior
+ok - fm_backend_agent_state: routes tmux/Herdr and keeps Zellij unverified
+ok - sweep: a confirmed-dead secondmate endpoint is killed and respawned
+ok - sweep: a dead secondmate respawns on its recorded backend, not a changed default
+ok - sweep: secondmate recovery resolves its durable account despite a different ambient login
+ok - sweep: distinct secondmate relaunches serialize across the task-set lock
+ok - sweep: a tmux secondmate whose close fails keeps the existing best-effort kill and guarded spawn
+ok - sweep: an already-live secondmate is untouched and distinguishable in verbose diagnostics
+ok - sweep: an authoritatively missing Pi secondmate window is relaunched
+ok - sweep: an authoritatively missing pi-signed secondmate window is relaunched
+ok - sweep: an existing ambiguous Pi process prevents duplicate recovery
+ok - sweep: transient target unreadability never licenses recovery
+ok - sweep: failed relaunch diagnostics distinguish a confidently missing endpoint
+ok - sweep: an unverified harness blocks recovery with a concrete diagnostic
+ok - sweep: idempotent by construction - a live secondmate is never re-touched on a later run
+ok - sweep: skipped entirely under FM_BOOTSTRAP_DETECT_ONLY=1, exactly like the other mutating sweeps
+ok - sweep: a silent no-op with no kind=secondmate meta present (a secondmate home's own natural scoping)
+ok - sweep: a mate mid-episode under the shared liveness lock is skipped entirely
+ok - relaunch: the spawn timeout bounds the lock wait before touching the endpoint
+ok - sweep: an unreadable or unwritable relaunch ledger refuses to kill or spawn
+ok - poll probe: remote states map to the same contract as local, one call each
+ok - poll probe: unreachable or inconclusive remote reads preserve the route
+ok - full probe: a live rex route stays alive through the rex readiness gate
+ok - full probe: remote backend drift is reported, never migrated
+ok - full probe: rex readiness gaps and unreachable hosts stay explicit
+ok - full probe: a non-blocking doctor note never becomes the readiness failure reason
+ok - full probe: a record without remote_backend stays a herdr route
+# all fm-secondmate-liveness tests passed
+FM_TEST_END 2026-12-10T08:40:01Z tests/fm-secondmate-liveness.test.sh exit=0 duration_ms=181975 gate_skip=false
+ok - A1 fm-harness.sh secondmate resolves the fallback chain; crew mode unchanged
+ok - fm-harness detects only Cursor Agent CLI's exact invocation marker
+ok - C1 fm-harness.sh secondmate-model/secondmate-effort resolve the optional tokens; bare harness stays empty (backward-compat)
+ok - D1 fm-harness.sh honors a mate override line for its id and changes nothing else
+ok - D2 malformed config/secondmate-harness refuses with its line number on every read verb
+ok - D3 a config/secondmate-harness that declares no mate line is never refused
+ok - pi-signed identity: authoritative launch selection distinguishes shared wrapper ancestry
+ok - harness identity: dash-leading ps command names are basename operands, not options
+ok - B1 propagate_inheritable_config: copy, idempotence, convergence, absence-mirror, exclusion, no-op, skip diagnostics
+ok - B2 spawn: secondmate runs the secondmate harness; its home inherits declared config
+ok - B3 spawn: an absent secondmate-harness falls back to the crew harness (backward-compat)
+ok - B4 spawn: no config at all -> own harness and no propagation side effects
+ok - B5 spawn: an explicit per-spawn harness arg overrides config/secondmate-harness
+ok - B6 spawn: an unverified resolved secondmate harness is refused (guard intact)
+skip: cursor executable not resolvable in this environment, so the launch could not be built
+ok - B5b spawn: FM_BACKEND wins over inherited config/backend
+ok - B5c spawn: explicit --backend wins over FM_BACKEND and inherited config/backend
+ok - C2 spawn: a bare harness-only secondmate-harness file launches with no model/effort flag (backward-compat)
+ok - C3 spawn: config/secondmate-harness's model token threads --model into the launch and meta
+ok - C4 spawn: config/secondmate-harness's model+effort tokens thread into the launch and meta
+ok - C10 spawn: a legacy secondmate-harness file still launches on its first line (opt-in scope)
+ok - C11 spawn: a declared pin file that is malformed refuses the spawn with its line number
+ok - C5 spawn: an explicit --model overrides config/secondmate-harness's model token; the file's effort token still applies
+ok - C6 spawn: an explicit --effort overrides config/secondmate-harness's effort token; the file's model token still applies
+ok - C7 spawn: an explicit --harness starts with clean model/effort defaults
+ok - C8 spawn: an explicit --harness still honors explicit model/effort flags
+ok - C9 spawn: secondmate launch pins supervision to its own harness
+ok - C9 spawn: the harness fallback chain still resolves with no tokens; crew/scout launches are unaffected by this feature
+ok - B7 bootstrap sweep pushes, re-converges, and mirrors absence; never inherits secondmate-harness
+ok - B8 bootstrap sweep propagates config even when the home's tracked files are already current
+ok - B9 bootstrap sweep defers new inherited config until the home ignores it
+ok - B10 bootstrap sweep materializes and inherits the startup-memory default while fast-forwarding
+ok - B12b backend inheritance: present values and primary absence converge exactly
+ok - C2b spawn: config/claude-permission-mode=auto reaches a Claude secondmate launch
+ok - claude secondmate launches cover the parent-home steering inbox in auto and bypass modes
+ok - B12c approval modes follow primary values and primary absence
+ok - B12c presentation inheritance: the primary default converges on, and only an explicit opt-out propagates off
+ok - B11 bootstrap sweep surfaces config propagation failures
+ok - B11 bootstrap rereads completed config writes after partial propagation
+ok - B12 config-push propagates via shared live discovery, reports items, rereads on change only, and does not fast-forward
+ok - B13 config-push reports dirty, non-allowing, and invalid homes without failing warnings-only runs
+ok - B14 config-push exits nonzero on real propagation errors
+ok - B14 config-push rereads completed config writes after partial propagation
+ok - B15 config reread is per-home, exact-byte, ordered, and pointer-only
+ok - B16 config reread isolation, ABSENT, generation safety, send failure, and retry
+ok - B20 config reread publication failures retain exact generations for retry
+ok - B21 config reread instruction-write failures retain exact retry generations
+ok - B21 config reread preserves exact bytes when temporary adoption also fails
+ok - B21 config reread serializes concurrent propagation and delivery
+ok - B22 full config reread retry queues drain before new publication
+ok - B23 mixed config reread delivery failures still bound sent history
+ok - B26 config reread delivery stops after the oldest failed generation
+ok - B17 config reread skips unchanged homes and reads destination post-write bytes
+ok - B18 bootstrap config reread path works; spawn flexibility remains defaults-only
+ok - B19 bootstrap respawns before inherited-config reread
+ok - B25 spawn quarantines stale rereads without blocking relaunch
+ok - B24 bootstrap detect-only mode remains filesystem read-only
+# all fm-secondmate-harness tests passed
+FM_TEST_END 2026-12-10T08:45:52Z tests/fm-secondmate-harness.test.sh exit=0 duration_ms=877471 gate_skip=false
+FM_TEST_BEGIN 2026-12-10T08:45:52Z tests/fm-session-start.test.sh family=session-bootstrap expected_gate_skip=none
+FM_TEST_BEGIN 2026-12-10T08:45:52Z tests/fm-bootstrap.test.sh family=session-bootstrap expected_gate_skip=none
+ok - bootstrap archives an old orphan status log and reports interleaved duplicates
+ok - bootstrap skips archiving while the task metadata lock is held
+ok - record hygiene keeps a status log whose metadata is published before the move
+not ok - watcher failed during hygiene check (exit=127)
+FM_TEST_END 2026-12-10T08:46:07Z tests/fm-bootstrap.test.sh exit=1 duration_ms=13962 gate_skip=false
