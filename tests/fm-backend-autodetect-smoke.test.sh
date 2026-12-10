@@ -21,7 +21,7 @@
 #
 # Safety (2026-07-02 incident): every test-owned Herdr operation goes through
 # bin/fm-herdr-lab.sh, which appends the named session flag and verifies the
-# default fleet session is unchanged after teardown. Never replace the helper
+# configured fleet session is unchanged after teardown. Never replace the helper
 # with an ambient HERDR_SESSION-only command.
 set -u
 
@@ -182,7 +182,7 @@ pass "real Herdr: teardown completes the default-path spawn/teardown cycle (meta
 
 if ! cleanup_all; then
   trap - EXIT
-  fail "isolated Herdr lab teardown failed or the default fleet session changed"
+  fail "isolated Herdr lab teardown failed or the configured fleet session changed"
 fi
 trap - EXIT
-pass "real Herdr: isolated lab session removed and default fleet session unchanged"
+pass "real Herdr: isolated lab session removed and configured fleet session unchanged"
