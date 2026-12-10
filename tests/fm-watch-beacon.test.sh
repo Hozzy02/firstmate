@@ -30,13 +30,15 @@ file_mtime() {
 # Launch a real watcher against <state> with the herdr fake first on PATH.
 # Tight poll, no check or heartbeat cadence beyond what a case opts into, event
 # push disabled so the ordinary poll loop (and its check sweep / stale-pane
-# scan) is what runs.
+# scan) is what runs. Mid-cycle beacon writes are rate-limited
+# (FM_WATCHER_CHECKPOINT_SECS), so the limit is set to one second to let each
+# step boundary inside a slow cycle show up as its own beat.
 watch_bg() {  # <state> <fakebin> <out> [extra env assignments...]
   local state=$1 fakebin=$2 out=$3
   shift 3
   PATH="$fakebin:$PATH" FM_STATE_OVERRIDE="$state" FM_CREW_STATE_BIN="$fakebin/fm-crew-state.sh" \
     FM_POLL=1 FM_SIGNAL_GRACE=1 FM_HEARTBEAT=999999 \
-    FM_BACKEND_HERDR_EVENTS_FORCE=0 \
+    FM_BACKEND_HERDR_EVENTS_FORCE=0 FM_WATCHER_CHECKPOINT_SECS=1 \
     env "$@" "$WATCH" > "$out" 2> "$out.err" &
 }
 

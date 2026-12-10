@@ -57,7 +57,10 @@ unset TMUX TMUX_PANE HERDR_ENV HERDR_PANE_ID HERDR_SESSION HERDR_SOCKET_PATH PAS
 make_fake_toolchain() {
   local dir=$1 fakebin
   fakebin=$(fm_fakebin "$dir")
-  fm_fake_exit0 "$fakebin" tmux herdr jq node
+  fm_fake_exit0 "$fakebin" tmux herdr node
+  # The Herdr default requires jq. Bootstrap also runs jq for real work, so a
+  # host jq in BASE_PATH is left in charge and only a host without one gets a stub.
+  PATH="$BASE_PATH" command -v jq >/dev/null 2>&1 || fm_fake_exit0 "$fakebin" jq
   fm_fake_version_tool "$fakebin" chrome-devtools-axi FM_FAKE_CHROME_DEVTOOLS_AXI_VERSION 0.1.34
   fm_fake_version_tool "$fakebin" lavish-axi FM_FAKE_LAVISH_AXI_VERSION 0.1.80
   cat > "$fakebin/gh-axi" <<'SH'

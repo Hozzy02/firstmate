@@ -514,8 +514,8 @@ test_backend_paseo_is_never_autodetected() {
 
   : > "$errfile"
   out=$(unset TMUX HERDR_ENV CMUX_WORKSPACE_ID; PATH="$FAKE_NONDARWIN_BIN:$PATH" PASEO_AGENT_ID=agent-1 __CFBundleIdentifier=sh.paseo.desktop FM_BACKEND='' FM_BACKEND_CONFIG_DIR="$cfg" fm_backend_name 2>"$errfile")
-  [ "$out" = tmux ] || fail "fm_backend_name inside a Paseo environment with nothing configured must default to tmux, got '$out'"
-  [ -s "$errfile" ] && fail "the tmux default inside Paseo must stay silent"$'\n'"$(cat "$errfile")"
+  [ "$out" = herdr ] || fail "fm_backend_name inside a Paseo environment with nothing configured must default to herdr, got '$out'"
+  [ -s "$errfile" ] && fail "the herdr default inside Paseo must stay silent"$'\n'"$(cat "$errfile")"
 
   out=$(unset HERDR_ENV CMUX_WORKSPACE_ID; TMUX='fake,1,0' PASEO_AGENT_ID=agent-1 fm_backend_detect)
   [ "$out" = tmux ] || fail "tmux started from a Paseo tab still detects tmux, got '$out'"
@@ -794,7 +794,7 @@ SH
   : > "$errfile"
   out=$(unset TMUX HERDR_ENV CMUX_WORKSPACE_ID PASEO_AGENT_ID HC_TERMINAL_ID HC_TERMINAL_SOCKET; PATH="$fb:$PATH" \
     XDG_RUNTIME_DIR="$run" HERDR_APP_HOME="$apphome" FM_BACKEND='' FM_BACKEND_CONFIG_DIR="$cfg" fm_backend_name 2>"$errfile")
-  [ "$out" = tmux ] || fail "a live app window must keep a marker-less process on the default backend, got '$out'"
+  [ "$out" = herdr ] || fail "a live app window must keep a marker-less process on the default backend, got '$out'"
   [ -s "$errfile" ] && fail "a live app window alone resolves silently - no signal, no notice"$'\n'"$(cat "$errfile")"
 
   # Explicit settings win without detection or a notice.
@@ -811,7 +811,7 @@ SH
   : > "$errfile"
   out=$(unset TMUX HERDR_ENV CMUX_WORKSPACE_ID PASEO_AGENT_ID HC_TERMINAL_ID HC_TERMINAL_SOCKET; PATH="/usr/bin:/bin" \
     HERDR_APP_HOME="$apphome" FM_HC_BIN=/nonexistent/hc FM_BACKEND='' FM_BACKEND_CONFIG_DIR="$cfg" fm_backend_name 2>"$errfile")
-  [ "$out" = tmux ] || fail "an unusable hc toolchain must keep the default backend, got '$out'"
+  [ "$out" = herdr ] || fail "an unusable hc toolchain must keep the default backend, got '$out'"
   [ -s "$errfile" ] && fail "a live window with an unusable toolchain resolves silently - there is no candidate to name"$'\n'"$(cat "$errfile")"
 
   # A live hc terminal with no usable toolchain: no switch, notice names the gap.
@@ -819,7 +819,7 @@ SH
   out=$(unset TMUX HERDR_ENV CMUX_WORKSPACE_ID PASEO_AGENT_ID HERDR_APP_HOME; PATH="/usr/bin:/bin" \
     XDG_RUNTIME_DIR="$run" HC_TERMINAL_ID=t4 HC_TERMINAL_SOCKET="$run/herdr-core/default.sock" \
     FM_HC_BIN=/nonexistent/hc FM_BACKEND='' FM_BACKEND_CONFIG_DIR="$cfg" fm_backend_name 2>"$errfile")
-  [ "$out" = tmux ] || fail "a live hc terminal with an unusable toolchain must keep the default backend, got '$out'"
+  [ "$out" = herdr ] || fail "a live hc terminal with an unusable toolchain must keep the default backend, got '$out'"
   grep -q 'running in a live hc terminal (default:t4) but no usable hc toolchain' "$errfile" \
     || fail "the terminal unusable notice must name the terminal and the missing toolchain"$'\n'"$(cat "$errfile")"
 
@@ -828,7 +828,7 @@ SH
   : > "$errfile"
   out=$(unset TMUX HERDR_ENV CMUX_WORKSPACE_ID PASEO_AGENT_ID HC_TERMINAL_ID HC_TERMINAL_SOCKET; PATH="$fb:$PATH" \
     XDG_RUNTIME_DIR="$run" HC_SESSION=app1 HERDR_APP_HOME="$apphome" FM_BACKEND='' FM_BACKEND_CONFIG_DIR="$cfg" fm_backend_name 2>"$errfile")
-  [ "$out" = tmux ] || fail "a live window with no running spawn core must keep the default backend, got '$out'"
+  [ "$out" = herdr ] || fail "a live window with no running spawn core must keep the default backend, got '$out'"
   [ -s "$errfile" ] && fail "a live window with no running core resolves silently"$'\n'"$(cat "$errfile")"
   [ ! -e "$run/herdr-core/app1.sock" ] || fail "resolving the backend must not start the app1 core"
   kill "$cpid" 2>/dev/null; wait "$cpid" 2>/dev/null
@@ -858,8 +858,8 @@ test_backend_tern_is_never_autodetected() {
 
   : > "$errfile"
   out=$(unset TMUX HERDR_ENV CMUX_WORKSPACE_ID __CFBundleIdentifier; PATH="$FAKE_NONDARWIN_BIN:$PATH" TERM_PROGRAM=tern TERN_PANE=7 FM_BACKEND='' FM_BACKEND_CONFIG_DIR="$cfg" fm_backend_name 2>"$errfile")
-  [ "$out" = tmux ] || fail "fm_backend_name inside a Tern block with nothing configured must default to tmux, got '$out'"
-  [ -s "$errfile" ] && fail "the tmux default inside a Tern block must stay silent"$'\n'"$(cat "$errfile")"
+  [ "$out" = herdr ] || fail "fm_backend_name inside a Tern block with nothing configured must default to herdr, got '$out'"
+  [ -s "$errfile" ] && fail "the herdr default inside a Tern block must stay silent"$'\n'"$(cat "$errfile")"
 
   # A multiplexer started inside a Tern block still detects itself.
   out=$(unset HERDR_ENV CMUX_WORKSPACE_ID __CFBundleIdentifier; PATH="$FAKE_NONDARWIN_BIN:$PATH" TMUX='fake,1,0' TERM_PROGRAM=tern TERN_PANE=7 fm_backend_detect)
