@@ -31,8 +31,8 @@ export FM_BACKEND=tmux
 new_home() {  # <name>
   local name=$1 home
   home="$TMP_ROOT/$name"
-  mkdir -p "$home/data" "$home/state" "$home/projects/alpha"
-  git init -q "$home/projects/alpha"
+  mkdir -p "$home/data" "$home/state"
+  fm_git_init_commit "$home/projects/alpha"
   printf '%s\n' "$home"
 }
 
