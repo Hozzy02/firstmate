@@ -337,8 +337,8 @@ WATCH_HOME_EXISTED=0
 WATCH_LOCK="$STATE/.watch.lock"
 WATCH_PATH="$SCRIPT_DIR/fm-watch.sh"
 WATCHER_DOWNTIME_MARKER="$STATE/.watcher-down"
-# The recovery generation a watcher published on a clean close (exit 0, or a
-# HUP/TERM stop). Written only by watcher_cleanup and consumed once by the next
+# The recovery generation a watcher published on a clean close (a delivered
+# wake, or a HUP/TERM/INT stop). Written only by watcher_cleanup and consumed once by the next
 # watcher's start, so a watcher that died without its cleanup leaves none.
 WATCHER_CLEAN_CLOSE="$STATE/.watcher-clean-close"
 # The singleton-lock acquisition, EXIT trap, and the blocking supervision loop
@@ -3704,7 +3704,7 @@ FM_ACTIVE_CHECK_PID=
 FM_ACTIVE_CHECK_PGID=
 FM_CHECK_OUTPUT=
 FM_CHECK_RESULT=
-FM_CHECK_SIGNAL_PENDING=
+FM_WATCHER_STOP_SIGNAL=
 
 fm_check_output_cleanup() {
   [ -z "$FM_CHECK_OUTPUT" ] || rm -f -- "$FM_CHECK_OUTPUT"
@@ -3736,20 +3736,32 @@ fm_active_check_stop() {
   FM_ACTIVE_CHECK_PGID=
 }
 
-# Stop-signal dispositions, installed with the EXIT trap below. HUP and TERM
-# keep bash's native fatal-signal handling, which runs watcher_cleanup through
-# the EXIT trap and then exits on every supported bash. A trap body such as
-# 'exit 1' is not reliable for them: bash 5.2 runs a pending trap inside the
-# parse of the next command substitution, the body then fails to parse ("trap:
-# line 2: unexpected EOF while looking for matching `)'", or nothing at all),
-# and the signal is consumed, so a stop request could leave this watcher
-# polling forever while its stopper waits (fixed upstream in bash 5.3). Bash
-# 3.2 holds HUP and TERM until a running command substitution's child exits, so
-# pane reads and the event wait go through watcher_waited instead. INT keeps
-# its trap because bash ignores a direct SIGINT while a child runs.
+# Stop-signal dispositions, installed with the EXIT trap below. Each trap
+# records the stop for watcher_cleanup, because the status an EXIT trap sees
+# does not tell a stop from a failure (bash 3.2 reports the last command's).
+# Bash 5.2 alone keeps its native fatal-signal handling for HUP and TERM, which
+# runs watcher_cleanup through the EXIT trap and then exits, and there the 129
+# or 143 status stands for the record. A trap body is not reliable on it: bash
+# 5.2 runs a pending trap inside the parse of the next command substitution, the
+# body then fails to parse ("trap: line 2: unexpected EOF while looking for
+# matching `)'", or nothing at all), and the signal is consumed, so a stop
+# request could leave this watcher polling forever while its stopper waits
+# (fixed upstream in bash 5.3). Bash 3.2 holds HUP and TERM until a running
+# command substitution's child exits, so pane reads and the event wait go
+# through watcher_waited instead. INT is trapped everywhere because bash ignores
+# a direct SIGINT while a child runs.
+watcher_native_stop_signals() {
+  [ "${BASH_VERSINFO[0]}.${BASH_VERSINFO[1]}" = 5.2 ]
+}
+
 watcher_stop_signals() {
-  trap - HUP TERM
-  trap 'exit 1' INT
+  trap 'FM_WATCHER_STOP_SIGNAL=1; exit 1' INT
+  if watcher_native_stop_signals; then
+    trap - HUP TERM
+  else
+    trap 'FM_WATCHER_STOP_SIGNAL=1; exit 129' HUP
+    trap 'FM_WATCHER_STOP_SIGNAL=1; exit 143' TERM
+  fi
 }
 
 run_check_capture() {
@@ -3759,18 +3771,17 @@ run_check_capture() {
   FM_CHECK_CUT=
   FM_CHECK_OUTPUT=$(mktemp "$STATE/.fm-check-output.XXXXXX") || return 1
   chmod 0600 "$FM_CHECK_OUTPUT" || { fm_check_output_cleanup; return 1; }
-  FM_CHECK_SIGNAL_PENDING=
   # Defer stop signals only until the check's process group is recorded for
   # watcher_cleanup. Keep command substitutions out of this window: bash 5.2
   # can drop a trap that is pending when one is parsed (watcher_stop_signals).
-  trap 'FM_CHECK_SIGNAL_PENDING=1' HUP INT TERM
+  trap 'FM_WATCHER_STOP_SIGNAL=1' HUP INT TERM
   set -m
   ( FM_CHECK_OWNED_GROUP=1 run_check_process "$@" ) > "$FM_CHECK_OUTPUT" 2>/dev/null &
   FM_ACTIVE_CHECK_PID=$!
   FM_ACTIVE_CHECK_PGID=$FM_ACTIVE_CHECK_PID
   set +m
   watcher_stop_signals
-  [ -z "$FM_CHECK_SIGNAL_PENDING" ] || exit 1
+  [ -z "$FM_WATCHER_STOP_SIGNAL" ] || exit 1
   pgid=$(ps -o pgid= -p "$FM_ACTIVE_CHECK_PID" 2>/dev/null | tr -d '[:space:]')
   if [ -n "$pgid" ] && [ "$pgid" != "$FM_ACTIVE_CHECK_PGID" ]; then
     fm_active_check_stop || true
@@ -3809,8 +3820,7 @@ watcher_waited() {  # <command...>
   fm_capture_output_cleanup
   WATCHER_CAPTURE=
   FM_CAPTURE_OUTPUT=$(mktemp "$STATE/.fm-capture-output.XXXXXX") || return 2
-  FM_CHECK_SIGNAL_PENDING=
-  trap 'FM_CHECK_SIGNAL_PENDING=1' HUP INT TERM
+  trap 'FM_WATCHER_STOP_SIGNAL=1' HUP INT TERM
   # The group's stderr is redirected before the fork: bash 3.2 on macOS can
   # print a harmless "child setpgid ... Operation not permitted" race from the
   # child before the command's own redirections apply.
@@ -3820,7 +3830,7 @@ watcher_waited() {  # <command...>
   FM_ACTIVE_CHECK_PGID=$FM_ACTIVE_CHECK_PID
   set +m
   watcher_stop_signals
-  [ -z "$FM_CHECK_SIGNAL_PENDING" ] || exit 1
+  [ -z "$FM_WATCHER_STOP_SIGNAL" ] || exit 1
   # Builtin whitespace strip and file read: the same answers as `| tr` and cat
   # without two more program starts on every pane read.
   pgid=$(ps -o pgid= -p "$FM_ACTIVE_CHECK_PID" 2>/dev/null)
@@ -4321,10 +4331,12 @@ watcher_cleanup() {
   elif [ "$owns_lock" -eq 1 ] && [ "$transition" = release-lock ]; then
     # Vouch for the generation just published only on a clean close; any other
     # exit leaves no record, so its recovery surfaces.
-    case "$exit_status" in
-      0|129|143) printf '%s\n' "${FM_RECOVERY_MARKER_WRITTEN_TOKEN##*:}" > "$WATCHER_CLEAN_CLOSE" 2>/dev/null || true ;;
-      *) rm -f "$WATCHER_CLEAN_CLOSE" ;;
-    esac
+    if [ -n "$FM_WATCHER_STOP_SIGNAL" ] || [ -n "${FM_WATCH_DELIVERED_REASON:-}" ] \
+      || { watcher_native_stop_signals && { [ "$exit_status" -eq 129 ] || [ "$exit_status" -eq 143 ]; }; }; then
+      printf '%s\n' "${FM_RECOVERY_MARKER_WRITTEN_TOKEN##*:}" > "$WATCHER_CLEAN_CLOSE" 2>/dev/null || true
+    else
+      rm -f "$WATCHER_CLEAN_CLOSE"
+    fi
   fi
   return "$cleanup_status"
 }
