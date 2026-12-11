@@ -1002,6 +1002,121 @@ test_clean_close_empty_recovery_is_absorbed() {
   pass "watch-arm: an empty recovery after a clean close is absorbed, while queued work and a killed watcher still surface"
 }
 
+# A stop repeated while the watcher is already inside its EXIT cleanup - two
+# owners stopping one cycle, or a forwarded stop beside a direct one - must not
+# cut that cleanup short. A watcher that died there kept the singleton and
+# published no downtime, so the next arm could only read a dead holder and woke
+# firstmate with an empty "check: rearm-resurface" after every such stop.
+test_repeated_stop_during_cleanup_still_closes_cleanly() {
+  local dir home state fakebin watcher holder signal i
+  dir=$(make_case repeated-stop-clean-close)
+  home="$dir/home"
+  state="$dir/state"
+  fakebin="$dir/fakebin"
+  mkdir -p "$home/data"
+
+  FM_WATCHER_CLEANUP_LOCK_BOUND=30 start_rearm_arm "$home" "$state" "$fakebin" "$dir/first-arm.out"
+  is_live_non_zombie "$ARM_PID" || fail "repeated-stop fixture watcher did not stay live"
+  watcher=$(armed_watcher_pid "$dir/first-arm.out")
+  [ -n "$watcher" ] || fail "repeated-stop fixture arm reported no watcher pid"
+  # Hold the downtime-marker lock so the first stop's cleanup cannot finish,
+  # then repeat the stop once that cleanup has dropped its meta index stamp.
+  FM_STATE_OVERRIDE="$state" bash -c '
+    . "$1" && fm_lock_acquire_wait_max "$2" 5 || exit 1
+    : > "$3"
+    i=0
+    while [ ! -e "$4" ] && [ "$i" -lt 600 ]; do sleep 0.1; i=$((i + 1)); done
+    fm_lock_release "$2"
+  ' _ "$ROOT/bin/fm-wake-lib.sh" "$state/.watcher-down.lock" "$dir/held" "$dir/release" &
+  holder=$!
+  i=0
+  while [ ! -e "$dir/held" ] && [ "$i" -lt 100 ]; do sleep 0.1; i=$((i + 1)); done
+  [ -e "$dir/held" ] || fail "could not hold the downtime-marker lock"
+  i=0
+  while ! compgen -G "$state/.fm-meta-index.*" >/dev/null && [ "$i" -lt 100 ]; do
+    sleep 0.1
+    i=$((i + 1))
+  done
+  compgen -G "$state/.fm-meta-index.*" >/dev/null || fail "the watcher never built its meta index"
+  kill -TERM "$watcher" 2>/dev/null || fail "could not stop the fixture watcher"
+  i=0
+  while compgen -G "$state/.fm-meta-index.*" >/dev/null && [ "$i" -lt 100 ]; do
+    sleep 0.1
+    i=$((i + 1))
+  done
+  ! compgen -G "$state/.fm-meta-index.*" >/dev/null || fail "the stopped watcher never entered its cleanup"
+  for signal in TERM HUP INT; do
+    kill -"$signal" "$watcher" 2>/dev/null || fail "the watcher died before its repeated $signal"
+    sleep 0.1
+  done
+  is_live_non_zombie "$watcher" || fail "a repeated stop cut the cleanup short"
+  : > "$dir/release"
+  wait "$holder" || fail "the marker-lock holder failed"
+  arm_gone "$ARM_PID" || fail "the arm outlived its repeatedly stopped watcher"
+  [ "$(cat "$state/.watch.lock/pid" 2>/dev/null || true)" != "$watcher" ] \
+    || fail "a repeated stop left the dead watcher holding the singleton lock"
+  case "$(cat "$state/.watcher-down" 2>/dev/null || true)" in
+    pending:downtime:*) ;;
+    *) fail "a repeatedly stopped watcher did not publish pending downtime: $(cat "$state/.watcher-down" 2>/dev/null)" ;;
+  esac
+  [ -s "$state/.watcher-clean-close" ] || fail "a repeatedly stopped watcher left no clean-close record"
+
+  start_rearm_arm "$home" "$state" "$fakebin" "$dir/next-arm.out"
+  i=0
+  while [ "$i" -lt "$REARM_EXIT_POLLS" ] && is_live_non_zombie "$ARM_PID" \
+    && ! grep -F 'absorbed rearm-resurface' "$state/.watch-triage.log" >/dev/null 2>&1; do
+    sleep 0.1
+    i=$((i + 1))
+  done
+  is_live_non_zombie "$ARM_PID" \
+    || fail "an empty recovery after a repeated stop woke firstmate: $(cat "$dir/next-arm.out")"
+  ! grep -F 'check: rearm-resurface' "$dir/next-arm.out" >/dev/null \
+    || fail "an empty recovery after a repeated stop was announced"
+  grep -F 'absorbed rearm-resurface' "$state/.watch-triage.log" >/dev/null 2>&1 \
+    || fail "the empty recovery after a repeated stop was not absorbed"
+  kill -TERM "$ARM_PID" 2>/dev/null || true
+  arm_gone "$ARM_PID" || fail "the absorbing arm did not stop"
+  pass "watch-arm: a stop repeated during cleanup still closes cleanly, so the next arm absorbs the empty recovery"
+}
+
+# Only a recorded stop vouches for a close: a watcher that fails by itself still
+# announces its recovery, and a decision opened during real downtime after a
+# clean stop still surfaces.
+test_failure_and_open_decision_still_surface_recovery() {
+  local dir home state fakebin watcher
+  dir=$(make_case failed-watcher-recovery)
+  home="$dir/home"
+  state="$dir/state"
+  fakebin="$dir/fakebin"
+  mkdir -p "$home/data"
+
+  FM_CODEX_PARK_OWNER_PID=$(dead_pid) \
+    start_rearm_arm "$home" "$state" "$fakebin" "$dir/failed-arm.out"
+  arm_gone "$ARM_PID" || fail "the arm outlived its failed watcher"
+  [ ! -e "$state/.watch.lock" ] || fail "the failed watcher did not run its cleanup"
+  [ ! -e "$state/.watcher-clean-close" ] || fail "a failed watcher left a clean-close record"
+  start_rearm_arm "$home" "$state" "$fakebin" "$dir/after-failure.out"
+  wait_for_exit "$ARM_PID" "$REARM_EXIT_POLLS" || fail "a failed watcher's recovery was absorbed"
+  grep -F 'check: rearm-resurface' "$dir/after-failure.out" >/dev/null \
+    || fail "a failed watcher's recovery did not surface: $(cat "$dir/after-failure.out")"
+  FM_HOME="$home" FM_STATE_OVERRIDE="$state" "$DRAIN" >/dev/null 2>&1 || fail "recovery drain failed"
+  ack_wakes "$state" || fail "recovery acknowledgement failed"
+
+  start_rearm_arm "$home" "$state" "$fakebin" "$dir/stopped-arm.out"
+  is_live_non_zombie "$ARM_PID" || fail "the watcher armed after acknowledgement did not stay live"
+  watcher=$(armed_watcher_pid "$dir/stopped-arm.out")
+  [ -n "$watcher" ] || fail "the stopped arm reported no watcher pid"
+  kill -HUP "$watcher" 2>/dev/null || fail "could not stop the fixture watcher"
+  arm_gone "$ARM_PID" || fail "the arm outlived its stopped watcher"
+  [ -s "$state/.watcher-clean-close" ] || fail "a HUP stop left no clean-close record"
+  printf 'needs-decision: which export format?\n' > "$state/demo.status"
+  start_rearm_arm "$home" "$state" "$fakebin" "$dir/decision-arm.out"
+  wait_for_exit "$ARM_PID" "$REARM_EXIT_POLLS" || fail "an open decision after downtime was absorbed"
+  grep -F 'check: rearm-resurface' "$dir/decision-arm.out" >/dev/null \
+    || fail "an open decision after downtime did not surface as recovery: $(cat "$dir/decision-arm.out")"
+  pass "watch-arm: a failed watcher and an open decision after downtime still surface recovery"
+}
+
 test_append_wakes_live_announced_watcher() {
   local dir home state fakebin first_out idle_out
   dir=$(make_case append-after-empty-recovery)
@@ -2077,6 +2192,8 @@ test_restart_preserves_recovery_across_reused_pid_lock
 test_markerless_legacy_queue_is_recovered_on_arm
 test_idle_lavish_source_stays_quiet_until_result
 test_clean_close_empty_recovery_is_absorbed
+test_repeated_stop_during_cleanup_still_closes_cleanly
+test_failure_and_open_decision_still_surface_recovery
 test_append_wakes_live_announced_watcher
 test_handling_window_close_keeps_the_acknowledgement_valid
 test_moved_generation_acknowledgement_is_self_healing
