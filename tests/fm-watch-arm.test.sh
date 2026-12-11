@@ -1032,6 +1032,12 @@ test_repeated_stop_during_cleanup_still_closes_cleanly() {
   i=0
   while [ ! -e "$dir/held" ] && [ "$i" -lt 100 ]; do sleep 0.1; i=$((i + 1)); done
   [ -e "$dir/held" ] || fail "could not hold the downtime-marker lock"
+  i=0
+  while ! compgen -G "$state/.fm-meta-index.*" >/dev/null && [ "$i" -lt 100 ]; do
+    sleep 0.1
+    i=$((i + 1))
+  done
+  compgen -G "$state/.fm-meta-index.*" >/dev/null || fail "the watcher never built its meta index"
   kill -TERM "$watcher" 2>/dev/null || fail "could not stop the fixture watcher"
   i=0
   while compgen -G "$state/.fm-meta-index.*" >/dev/null && [ "$i" -lt 100 ]; do
