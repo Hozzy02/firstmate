@@ -4273,6 +4273,11 @@ pr_poll_publish_release() {
 
 watcher_cleanup() {
   local exit_status=$? cleanup_status=0 owns_lock=0 transition=release-lock staged lock
+  # A repeated stop must not cut this cleanup short: bash runs it once, so a
+  # second HUP, TERM, or INT landing here would end the process with the
+  # singleton still held and no downtime published, which the next arm can only
+  # read as a dead holder and announce. Bash still exits by the first signal.
+  trap '' HUP TERM INT
   # Join any interrupted owner creation/publication before the release sweep:
   # a child must not publish a lock or staging directory after we removed ours.
   fm_lock_wait_pending_mutation

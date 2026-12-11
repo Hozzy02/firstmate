@@ -1002,6 +1002,56 @@ test_clean_close_empty_recovery_is_absorbed() {
   pass "watch-arm: an empty recovery after a clean close is absorbed, while queued work and a killed watcher still surface"
 }
 
+# A stop repeated while the watcher is already inside its EXIT cleanup - two
+# owners stopping one cycle, or a forwarded stop beside a direct one - must not
+# cut that cleanup short. A watcher that died there kept the singleton and
+# published no downtime, so the next arm could only read a dead holder and woke
+# firstmate with an empty "check: rearm-resurface" after every such stop.
+test_repeated_stop_during_cleanup_still_closes_cleanly() {
+  local dir home state fakebin watcher i
+  dir=$(make_case repeated-stop-clean-close)
+  home="$dir/home"
+  state="$dir/state"
+  fakebin="$dir/fakebin"
+  mkdir -p "$home/data"
+
+  start_rearm_arm "$home" "$state" "$fakebin" "$dir/first-arm.out"
+  is_live_non_zombie "$ARM_PID" || fail "repeated-stop fixture watcher did not stay live"
+  watcher=$(armed_watcher_pid "$dir/first-arm.out")
+  [ -n "$watcher" ] || fail "repeated-stop fixture arm reported no watcher pid"
+  # Keep stopping it until it is gone, so stops land throughout its cleanup.
+  i=0
+  while [ "$i" -lt 500 ] && kill -TERM "$watcher" 2>/dev/null; do
+    sleep 0.01
+    i=$((i + 1))
+  done
+  arm_gone "$ARM_PID" || fail "the arm outlived its repeatedly stopped watcher"
+  [ "$(cat "$state/.watch.lock/pid" 2>/dev/null || true)" != "$watcher" ] \
+    || fail "a repeated stop left the dead watcher holding the singleton lock"
+  case "$(cat "$state/.watcher-down" 2>/dev/null || true)" in
+    pending:downtime:*) ;;
+    *) fail "a repeatedly stopped watcher did not publish pending downtime: $(cat "$state/.watcher-down" 2>/dev/null)" ;;
+  esac
+  [ -s "$state/.watcher-clean-close" ] || fail "a repeatedly stopped watcher left no clean-close record"
+
+  start_rearm_arm "$home" "$state" "$fakebin" "$dir/next-arm.out"
+  i=0
+  while [ "$i" -lt "$REARM_EXIT_POLLS" ] && is_live_non_zombie "$ARM_PID" \
+    && ! grep -F 'absorbed rearm-resurface' "$state/.watch-triage.log" >/dev/null 2>&1; do
+    sleep 0.1
+    i=$((i + 1))
+  done
+  is_live_non_zombie "$ARM_PID" \
+    || fail "an empty recovery after a repeated stop woke firstmate: $(cat "$dir/next-arm.out")"
+  ! grep -F 'check: rearm-resurface' "$dir/next-arm.out" >/dev/null \
+    || fail "an empty recovery after a repeated stop was announced"
+  grep -F 'absorbed rearm-resurface' "$state/.watch-triage.log" >/dev/null 2>&1 \
+    || fail "the empty recovery after a repeated stop was not absorbed"
+  kill -TERM "$ARM_PID" 2>/dev/null || true
+  arm_gone "$ARM_PID" || fail "the absorbing arm did not stop"
+  pass "watch-arm: a stop repeated during cleanup still closes cleanly, so the next arm absorbs the empty recovery"
+}
+
 test_append_wakes_live_announced_watcher() {
   local dir home state fakebin first_out idle_out
   dir=$(make_case append-after-empty-recovery)
@@ -2077,6 +2127,7 @@ test_restart_preserves_recovery_across_reused_pid_lock
 test_markerless_legacy_queue_is_recovered_on_arm
 test_idle_lavish_source_stays_quiet_until_result
 test_clean_close_empty_recovery_is_absorbed
+test_repeated_stop_during_cleanup_still_closes_cleanly
 test_append_wakes_live_announced_watcher
 test_handling_window_close_keeps_the_acknowledgement_valid
 test_moved_generation_acknowledgement_is_self_healing
