@@ -3784,7 +3784,7 @@ run_check_capture() {
   FM_ACTIVE_CHECK_PGID=$FM_ACTIVE_CHECK_PID
   set +m
   watcher_stop_signals
-  [ -z "$FM_WATCHER_STOP_SIGNAL" ] || exit 1
+  [ -z "$FM_WATCHER_STOP_SIGNAL" ] || { trap '' HUP TERM INT; exit 1; }
   pgid=$(ps -o pgid= -p "$FM_ACTIVE_CHECK_PID" 2>/dev/null | tr -d '[:space:]')
   if [ -n "$pgid" ] && [ "$pgid" != "$FM_ACTIVE_CHECK_PGID" ]; then
     fm_active_check_stop || true
@@ -3834,7 +3834,7 @@ watcher_waited() {  # <command...>
   FM_ACTIVE_CHECK_PGID=$FM_ACTIVE_CHECK_PID
   set +m
   watcher_stop_signals
-  [ -z "$FM_WATCHER_STOP_SIGNAL" ] || exit 1
+  [ -z "$FM_WATCHER_STOP_SIGNAL" ] || { trap '' HUP TERM INT; exit 1; }
   # Builtin whitespace strip and file read: the same answers as `| tr` and cat
   # without two more program starts on every pane read.
   pgid=$(ps -o pgid= -p "$FM_ACTIVE_CHECK_PID" 2>/dev/null)
