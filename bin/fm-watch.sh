@@ -3747,8 +3747,9 @@ fm_active_check_stop() {
 # matching `)'", or nothing at all), and the signal is consumed, so a stop
 # request could leave this watcher polling forever while its stopper waits
 # (fixed upstream in bash 5.3). Bash 3.2 holds HUP and TERM until a running
-# command substitution's child exits, so pane reads and the event wait go
-# through watcher_waited instead. INT is trapped everywhere because bash ignores
+# command substitution's child exits, and a trapped signal until a foreground
+# command returns, so pane reads, the event wait, and the poll and signal-grace
+# sleeps go through watcher_waited instead. INT is trapped everywhere because bash ignores
 # a direct SIGINT while a child runs.
 watcher_native_stop_signals() {
   [ "${BASH_VERSINFO[0]}.${BASH_VERSINFO[1]}" = 5.2 ]
@@ -3811,8 +3812,8 @@ fm_capture_output_cleanup() {
 # watcher_waited: <command...> into WATCHER_CAPTURE with its exit status. The
 # command runs as a waited background process group rather than inside $(...),
 # so a stop is not held for a blocked read (watcher_stop_signals): pane reads
-# (watcher_capture) and the event wait that spans a whole POLL
-# (event_wait_or_sleep) both run here. The group is recorded like a check's, so
+# (watcher_capture), the event wait or blind sleep that spans a whole POLL
+# (event_wait_or_sleep), and the SIGNAL_GRACE linger all run here. The group is recorded like a check's, so
 # watcher_cleanup stops one still in flight. Its own setup failures return 2,
 # which the event wait reads as an unusable event path (sleep the budget).
 watcher_waited() {  # <command...>
@@ -4068,7 +4069,7 @@ event_wait_or_sleep() {
   fi
 
   if [ "${#windows[@]}" -eq 0 ]; then
-    sleep "$POLL"
+    watcher_waited sleep "$POLL"
     return
   fi
 
@@ -4084,7 +4085,7 @@ event_wait_or_sleep() {
     _event_cap_fails=0
   fi
   if [ "$_event_cap_ok" != 1 ]; then
-    sleep "$POLL"
+    watcher_waited sleep "$POLL"
     return
   fi
 
@@ -4108,7 +4109,7 @@ event_wait_or_sleep() {
       # pure polling for the rest of this watcher process.
       _event_cap_fails=$((_event_cap_fails + 1))
       [ "$_event_cap_fails" -ge "$EVENT_CAP_FAIL_MAX" ] && _event_cap_ok=0
-      sleep "$POLL"
+      watcher_waited sleep "$POLL"
       ;;
     *)
       # 1: a clean full-budget wait with no actionable edge - the reader already
@@ -4962,7 +4963,7 @@ EOF
   reconcile_overdue_pauses
   pending=$(scan_signals)
   if [ -n "$pending" ]; then
-    sleep "$SIGNAL_GRACE"
+    watcher_waited sleep "$SIGNAL_GRACE"
     reconcile_overdue_pauses
     pending=$(printf '%s\n%s' "$pending" "$(scan_signals)")
     # The final coalesced signal set is the watcher-carried status-change
