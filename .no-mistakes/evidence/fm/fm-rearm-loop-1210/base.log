@@ -1,0 +1,87 @@
+tree=/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T//fm-base.cs4nRH 
+    watcher: started pid=20678 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=41497 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=61220 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=79542 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=276 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=18949 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=36881 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=50520 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=67775 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=95309 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=14624 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=32939 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=51244 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=67793 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=85682 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=2705 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=36302 (beacon fresh)
+    check: rearm-resurface
+    check: rearm-resurface
+    watcher: started pid=78068 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=1095 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=22168 (beacon fresh)
+    check: rearm-resurface
+    check: rearm-resurface
+    watcher: started pid=68621 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=84216 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=608 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=18412 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=35639 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=50744 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=66729 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=78837 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=94915 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=14863 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=39939 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=53651 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=70168 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=86332 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=2918 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=13740 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=29653 (beacon fresh)
+    check: rearm-resurface
+    watcher: started pid=45983 (beacon fresh)
+    check: rearm-resurface
+repeated-stop: iterations=40 empty-rearm-wakes=40 lock-left-behind=40 other=0
+single TERM mid-poll: exit_ms=339 lock=released clean_close=yes next_arm=absorbed
+single HUP mid-poll: exit_ms=306 lock=released clean_close=yes next_arm=absorbed
+single INT mid-poll: exit_ms=43211 lock=held-by-7867 clean_close=no next_arm=other: watcher: attached pid=7867 (beacon 12s) 
+--stop: rc=0 ms=227 output='watcher: stopped pid=97144' lock=released next_arm=absorbed
+--restart: ms=867 old_watcher_alive=no new_pid=24598 next_arm=absorbed
+    watcher: started pid=24598 (beacon fresh)
+stop during signal grace: exit_ms=309 lock=released clean_close=yes orphan_sleep=maybe

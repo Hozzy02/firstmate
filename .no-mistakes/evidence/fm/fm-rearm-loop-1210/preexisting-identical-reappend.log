@@ -1,0 +1,7 @@
+identical re-append cases of tests/fm-watch-arm.test.sh, run alone
+tree=/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T//fm-base.cs4nRH
+[after-ack missing identical] not ok - re-append was not byte-identical to the inherited row
+[after-ack malformed identical] not ok - re-append was not byte-identical to the inherited row
+tree=/Users/randalwade/.no-mistakes/worktrees/3c3138b26b62/01M9HN804HHXV29B4AQ1S0H0E3
+[after-ack missing identical] not ok - re-append was not byte-identical to the inherited row
+[after-ack malformed identical] not ok - re-append was not byte-identical to the inherited row

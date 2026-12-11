@@ -1,0 +1,8 @@
+FAILED test_append_wakes_handling_successor~after-ack~missing~identical
+not ok - re-append was not byte-identical to the inherited row
+FAILED test_append_wakes_handling_successor~after-ack~malformed~identical
+not ok - re-append was not byte-identical to the inherited row
+ok - watch-arm: an empty recovery after a clean close is absorbed, while queued work and a killed watcher still surface
+ok - watch-arm: a stop repeated during cleanup still closes cleanly, so the next arm absorbs the empty recovery
+ok - watch-arm: a failed watcher and an open decision after downtime still surface recovery
+done

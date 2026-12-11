@@ -1,0 +1,16 @@
+tree=/Users/randalwade/.no-mistakes/worktrees/3c3138b26b62/01M9HN804HHXV29B4AQ1S0H0E3 b983673b
+repeated-stop: iterations=40 empty-rearm-wakes=0 lock-left-behind=0 other=0
+single TERM mid-poll: exit_ms=286 lock=released clean_close=yes next_arm=absorbed
+single HUP mid-poll: exit_ms=190 lock=released clean_close=yes next_arm=absorbed
+single INT mid-poll: exit_ms=41255 lock=held-by-37699 clean_close=no next_arm=other: watcher: attached pid=37699 (beacon 10s) 
+--stop: rc=0 ms=394 output='watcher: stopped pid=44020' lock=released next_arm=absorbed
+--restart: ms=1297 old_watcher_alive=no new_pid=74349 next_arm=absorbed
+    watcher: started pid=74349 (beacon fresh)
+stop during signal grace: exit_ms=178 lock=released clean_close=yes orphan_sleep=none
+open decision during downtime: next_arm=WOKE
+    watcher: started pid=12015 (beacon fresh)
+    check: rearm-resurface
+    first: watcher: started pid=14011 (beacon fresh)
+    first: signal: /private/var/folders/t1/8htjz3j91cqcfslff4w76zqc0000gn/T/fm-lab.TgzD0R/state/q.status
+undrained queued wake: next_arm=WOKE
+SIGKILLed watcher: next_arm=WOKE
