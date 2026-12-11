@@ -3815,7 +3815,8 @@ fm_capture_output_cleanup() {
 # (watcher_capture), the event wait or blind sleep that spans a whole POLL
 # (event_wait_or_sleep), and the SIGNAL_GRACE linger all run here. The group is recorded like a check's, so
 # watcher_cleanup stops one still in flight. Its own setup failures return 2,
-# which the event wait reads as an unusable event path (sleep the budget).
+# which the event wait reads as an unusable event path (sleep the budget) and
+# watcher_sleep as a reason to sleep in the foreground, so the delay still happens.
 watcher_waited() {  # <command...>
   local rc pgid
   fm_capture_output_cleanup
