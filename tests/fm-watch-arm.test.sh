@@ -1082,7 +1082,7 @@ test_repeated_stop_during_cleanup_still_closes_cleanly() {
 # A burst of stops - several owners signalling one cycle at once - can land a
 # second signal while the first stop's trap is still running. That signal must
 # not end the watcher at the start of its cleanup with the singleton still held.
-# The race is timing-dependent, so several watchers are stopped this way.
+# The race is timing-dependent, so several watchers are each hit with a long mixed TERM/HUP/INT burst.
 test_stop_burst_still_closes_cleanly() {
   local dir home state fakebin watcher attempt i
   for attempt in 1 2 3 4 5 6 7 8; do
@@ -1095,8 +1095,10 @@ test_stop_burst_still_closes_cleanly() {
     is_live_non_zombie "$ARM_PID" || fail "stop-burst fixture watcher did not stay live"
     watcher=$(armed_watcher_pid "$dir/arm.out")
     [ -n "$watcher" ] || fail "stop-burst fixture arm reported no watcher pid"
-    for i in 1 2 3 4 5 6; do
+    for i in $(seq 1 40); do
       kill -TERM "$watcher" 2>/dev/null || break
+      kill -HUP "$watcher" 2>/dev/null || break
+      kill -INT "$watcher" 2>/dev/null || break
     done
     arm_gone "$ARM_PID" || fail "the arm outlived its burst-stopped watcher"
     [ "$(cat "$state/.watch.lock/pid" 2>/dev/null || true)" != "$watcher" ] \
