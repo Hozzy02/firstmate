@@ -1,0 +1,3 @@
+not ok - a stop burst left the dead watcher holding the singleton lock (attempt 1)
+ok - watch-arm: a burst of stops still releases the singleton and records a clean close
+not ok - a stop burst left the dead watcher holding the singleton lock (attempt 6)

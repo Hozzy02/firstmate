@@ -1,0 +1,9 @@
+/Users/randalwade/.no-mistakes/worktrees/3c3138b26b62/01M9KER09EKX2PG3CVP1WQDZF7/bin/fm-watch.sh: warning: run_pending_traps: bad value in trap_list[1]: 0x1
+/Users/randalwade/.no-mistakes/worktrees/3c3138b26b62/01M9KER09EKX2PG3CVP1WQDZF7/bin/fm-watch.sh: warning: run_pending_traps: bad value in trap_list[15]: 0x1
+ok - watch-arm: a burst of stops still releases the singleton and records a clean close
+/Users/randalwade/.no-mistakes/worktrees/3c3138b26b62/01M9KER09EKX2PG3CVP1WQDZF7/bin/fm-wake-lib.sh: warning: run_pending_traps: bad value in trap_list[1]: 0x1
+/Users/randalwade/.no-mistakes/worktrees/3c3138b26b62/01M9KER09EKX2PG3CVP1WQDZF7/bin/fm-wake-lib.sh: warning: run_pending_traps: bad value in trap_list[15]: 0x1
+ok - watch-arm: a burst of stops still releases the singleton and records a clean close
+/Users/randalwade/.no-mistakes/worktrees/3c3138b26b62/01M9KER09EKX2PG3CVP1WQDZF7/bin/fm-watch.sh: warning: run_pending_traps: bad value in trap_list[1]: 0x1
+/Users/randalwade/.no-mistakes/worktrees/3c3138b26b62/01M9KER09EKX2PG3CVP1WQDZF7/bin/fm-watch.sh: warning: run_pending_traps: bad value in trap_list[15]: 0x1
+ok - watch-arm: a burst of stops still releases the singleton and records a clean close
