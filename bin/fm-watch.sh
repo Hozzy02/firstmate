@@ -3750,18 +3750,20 @@ fm_active_check_stop() {
 # command substitution's child exits, and a trapped signal until a foreground
 # command returns, so pane reads, the event wait, and the poll and signal-grace
 # sleeps go through watcher_waited instead. INT is trapped everywhere because bash ignores
-# a direct SIGINT while a child runs.
+# a direct SIGINT while a child runs. Each trap first ignores further stops: one
+# arriving while the trap runs would otherwise stay pending and exit at the
+# first command of watcher_cleanup, before its own ignore takes effect.
 watcher_native_stop_signals() {
   [ "${BASH_VERSINFO[0]}.${BASH_VERSINFO[1]}" = 5.2 ]
 }
 
 watcher_stop_signals() {
-  trap 'FM_WATCHER_STOP_SIGNAL=1; exit 1' INT
+  trap 'trap "" HUP TERM INT; FM_WATCHER_STOP_SIGNAL=1; exit 1' INT
   if watcher_native_stop_signals; then
     trap - HUP TERM
   else
-    trap 'FM_WATCHER_STOP_SIGNAL=1; exit 129' HUP
-    trap 'FM_WATCHER_STOP_SIGNAL=1; exit 143' TERM
+    trap 'trap "" HUP TERM INT; FM_WATCHER_STOP_SIGNAL=1; exit 129' HUP
+    trap 'trap "" HUP TERM INT; FM_WATCHER_STOP_SIGNAL=1; exit 143' TERM
   fi
 }
 
