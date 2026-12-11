@@ -285,6 +285,32 @@ test_term_stops_a_watcher_during_its_long_sleeps() {
   pass "TERM promptly stops a watcher in its poll and signal-grace sleeps"
 }
 
+# A waited sleep that cannot be set up must still delay, or the poll loop spins.
+test_poll_still_sleeps_when_its_waited_sleep_cannot_start() {
+  local dir state pid i slept=0
+  dir=$(make_case sleep-setup-fails); state="$dir/state"
+  cat > "$dir/fakebin/mktemp" <<SH
+#!/usr/bin/env bash
+case "\${1:-}" in */.fm-capture-output.*) exit 1 ;; esac
+exec "$(command -v mktemp)" "\$@"
+SH
+  chmod +x "$dir/fakebin/mktemp"
+  PATH="$dir/fakebin:$PATH" FM_STATE_OVERRIDE="$state" FM_POLL=61 \
+    FM_CHECK_INTERVAL=999999 FM_HEARTBEAT=999999 "$WATCH" > "$dir/watch.out" 2>&1 &
+  pid=$!
+  i=0
+  while [ "$slept" -eq 0 ] && [ "$i" -lt 300 ]; do
+    ! pgrep -P "$pid" -fx "sleep 61" >/dev/null || slept=1
+    sleep 0.1
+    i=$((i + 1))
+  done
+  pkill -KILL -P "$pid" 2>/dev/null || true
+  kill -KILL "$pid" 2>/dev/null || true
+  wait "$pid" 2>/dev/null || true
+  [ "$slept" -eq 1 ] || fail "the watcher polled without sleeping when its waited sleep could not start"
+  pass "the poll sleep still happens when its waited sleep cannot start"
+}
+
 test_term_stops_a_watcher_whose_cleanup_marker_lock_is_held() {
   local dir state
   dir=$(make_case term-held-marker-lock); state="$dir/state"
@@ -2006,6 +2032,7 @@ test_closed_exit_picker_drops_saved_dialog_name() {
 fm_test_run \
   test_term_stops_a_watcher_blocked_inside_a_poll \
   test_term_stops_a_watcher_during_its_long_sleeps \
+  test_poll_still_sleeps_when_its_waited_sleep_cannot_start \
   test_term_stops_a_watcher_whose_cleanup_marker_lock_is_held \
   test_cleanup_marker_lock_bound_is_decimal_with_zero_default \
   test_busy_pane_below_turn_age_bound_is_absorbed \

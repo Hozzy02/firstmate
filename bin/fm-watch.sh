@@ -3855,6 +3855,11 @@ watcher_capture() {  # <backend> <target> <lines> [expected-label]
   watcher_waited fm_backend_capture "$@"
 }
 
+watcher_sleep() {  # <seconds>
+  watcher_waited sleep "$1"
+  [ $? -ne 2 ] || sleep "$1"
+}
+
 # The event wait's scratch directory, given to it as TMPDIR. A stop kills the
 # wait before its own cleanup removes its reader FIFO, so the watcher owns the
 # directory and removes it after each wait and in watcher_cleanup.
@@ -4069,7 +4074,7 @@ event_wait_or_sleep() {
   fi
 
   if [ "${#windows[@]}" -eq 0 ]; then
-    watcher_waited sleep "$POLL"
+    watcher_sleep "$POLL"
     return
   fi
 
@@ -4085,7 +4090,7 @@ event_wait_or_sleep() {
     _event_cap_fails=0
   fi
   if [ "$_event_cap_ok" != 1 ]; then
-    watcher_waited sleep "$POLL"
+    watcher_sleep "$POLL"
     return
   fi
 
@@ -4109,7 +4114,7 @@ event_wait_or_sleep() {
       # pure polling for the rest of this watcher process.
       _event_cap_fails=$((_event_cap_fails + 1))
       [ "$_event_cap_fails" -ge "$EVENT_CAP_FAIL_MAX" ] && _event_cap_ok=0
-      watcher_waited sleep "$POLL"
+      watcher_sleep "$POLL"
       ;;
     *)
       # 1: a clean full-budget wait with no actionable edge - the reader already
@@ -4963,7 +4968,7 @@ EOF
   reconcile_overdue_pauses
   pending=$(scan_signals)
   if [ -n "$pending" ]; then
-    watcher_waited sleep "$SIGNAL_GRACE"
+    watcher_sleep "$SIGNAL_GRACE"
     reconcile_overdue_pauses
     pending=$(printf '%s\n%s' "$pending" "$(scan_signals)")
     # The final coalesced signal set is the watcher-carried status-change
