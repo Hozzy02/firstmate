@@ -3750,18 +3750,20 @@ fm_active_check_stop() {
 # command substitution's child exits, and a trapped signal until a foreground
 # command returns, so pane reads, the event wait, and the poll and signal-grace
 # sleeps go through watcher_waited instead. INT is trapped everywhere because bash ignores
-# a direct SIGINT while a child runs.
+# a direct SIGINT while a child runs. Each trap first ignores further stops: one
+# arriving while the trap runs would otherwise stay pending and exit at the
+# first command of watcher_cleanup, before its own ignore takes effect.
 watcher_native_stop_signals() {
   [ "${BASH_VERSINFO[0]}.${BASH_VERSINFO[1]}" = 5.2 ]
 }
 
 watcher_stop_signals() {
-  trap 'FM_WATCHER_STOP_SIGNAL=1; exit 1' INT
+  trap 'trap "" HUP TERM INT; FM_WATCHER_STOP_SIGNAL=1; exit 1' INT
   if watcher_native_stop_signals; then
     trap - HUP TERM
   else
-    trap 'FM_WATCHER_STOP_SIGNAL=1; exit 129' HUP
-    trap 'FM_WATCHER_STOP_SIGNAL=1; exit 143' TERM
+    trap 'trap "" HUP TERM INT; FM_WATCHER_STOP_SIGNAL=1; exit 129' HUP
+    trap 'trap "" HUP TERM INT; FM_WATCHER_STOP_SIGNAL=1; exit 143' TERM
   fi
 }
 
@@ -3782,7 +3784,7 @@ run_check_capture() {
   FM_ACTIVE_CHECK_PGID=$FM_ACTIVE_CHECK_PID
   set +m
   watcher_stop_signals
-  [ -z "$FM_WATCHER_STOP_SIGNAL" ] || exit 1
+  [ -z "$FM_WATCHER_STOP_SIGNAL" ] || { trap '' HUP TERM INT; exit 1; }
   pgid=$(ps -o pgid= -p "$FM_ACTIVE_CHECK_PID" 2>/dev/null | tr -d '[:space:]')
   if [ -n "$pgid" ] && [ "$pgid" != "$FM_ACTIVE_CHECK_PGID" ]; then
     fm_active_check_stop || true
@@ -3832,7 +3834,7 @@ watcher_waited() {  # <command...>
   FM_ACTIVE_CHECK_PGID=$FM_ACTIVE_CHECK_PID
   set +m
   watcher_stop_signals
-  [ -z "$FM_WATCHER_STOP_SIGNAL" ] || exit 1
+  [ -z "$FM_WATCHER_STOP_SIGNAL" ] || { trap '' HUP TERM INT; exit 1; }
   # Builtin whitespace strip and file read: the same answers as `| tr` and cat
   # without two more program starts on every pane read.
   pgid=$(ps -o pgid= -p "$FM_ACTIVE_CHECK_PID" 2>/dev/null)

@@ -445,7 +445,7 @@ The arm applies the same rule to its own ground: when its script, its state dire
 A HUP, TERM, or INT stop runs the watcher's EXIT cleanup, including during a blocked check, a blocked `fm_backend_capture` pane read, a backend event wait, or a poll or signal-grace sleep, and stops that read, wait, or sleep.
 The stop signal itself, not the exit status, is what lets that cleanup record a clean close; bash 5.2 is the exception, where HUP and TERM keep native fatal handling and the 129 or 143 status stands for the record.
 `watcher_stop_signals` in `bin/fm-watch.sh` owns the signal-handling rationale.
-The EXIT cleanup ignores a HUP, TERM, or INT repeated while it runs, so a second stop cannot end the watcher with its singleton still held and no downtime published.
+Each stop handler, and the exits taken for a stop deferred during a check or wait, ignore a HUP, TERM, or INT repeated while they run, and so does the EXIT cleanup, so a burst of stops cannot end the watcher with its singleton still held and no downtime published.
 The EXIT cleanup bounds its wait for `state/.watcher-down.lock` while persisting recovery state with `FM_WATCHER_CLEANUP_LOCK_BOUND` (default 2 seconds).
 Only positive decimal integers are accepted, including leading-zero forms such as `08`; empty, non-numeric, and zero values (including `00`) fall back to 2 seconds.
 A live foreign holder therefore cannot strand a TERM'd watcher in this marker-lock wait: on timeout the recovery transition fails without releasing the singleton, leaving dead-pid stale evidence for the next arm to republish and clear.

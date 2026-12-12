@@ -1079,6 +1079,36 @@ test_repeated_stop_during_cleanup_still_closes_cleanly() {
   pass "watch-arm: a stop repeated during cleanup still closes cleanly, so the next arm absorbs the empty recovery"
 }
 
+# A burst of stops - several owners signalling one cycle at once - can land a
+# second signal while the first stop's trap is still running. That signal must
+# not end the watcher at the start of its cleanup with the singleton still held.
+# The race is timing-dependent, so several watchers are each hit with a long mixed TERM/HUP/INT burst.
+test_stop_burst_still_closes_cleanly() {
+  local dir home state fakebin watcher attempt i
+  for attempt in 1 2 3 4 5 6 7 8; do
+    dir=$(make_case "stop-burst-$attempt")
+    home="$dir/home"
+    state="$dir/state"
+    fakebin="$dir/fakebin"
+    mkdir -p "$home/data"
+    start_rearm_arm "$home" "$state" "$fakebin" "$dir/arm.out"
+    is_live_non_zombie "$ARM_PID" || fail "stop-burst fixture watcher did not stay live"
+    watcher=$(armed_watcher_pid "$dir/arm.out")
+    [ -n "$watcher" ] || fail "stop-burst fixture arm reported no watcher pid"
+    for i in $(seq 1 40); do
+      kill -TERM "$watcher" 2>/dev/null || break
+      kill -HUP "$watcher" 2>/dev/null || break
+      kill -INT "$watcher" 2>/dev/null || break
+    done
+    arm_gone "$ARM_PID" || fail "the arm outlived its burst-stopped watcher"
+    [ "$(cat "$state/.watch.lock/pid" 2>/dev/null || true)" != "$watcher" ] \
+      || fail "a stop burst left the dead watcher holding the singleton lock (attempt $attempt)"
+    [ -s "$state/.watcher-clean-close" ] \
+      || fail "a burst-stopped watcher left no clean-close record (attempt $attempt)"
+  done
+  pass "watch-arm: a burst of stops still releases the singleton and records a clean close"
+}
+
 # Only a recorded stop vouches for a close: a watcher that fails by itself still
 # announces its recovery, and a decision opened during real downtime after a
 # clean stop still surfaces.
@@ -2193,6 +2223,7 @@ test_markerless_legacy_queue_is_recovered_on_arm
 test_idle_lavish_source_stays_quiet_until_result
 test_clean_close_empty_recovery_is_absorbed
 test_repeated_stop_during_cleanup_still_closes_cleanly
+test_stop_burst_still_closes_cleanly
 test_failure_and_open_decision_still_surface_recovery
 test_append_wakes_live_announced_watcher
 test_handling_window_close_keeps_the_acknowledgement_valid
