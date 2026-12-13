@@ -335,6 +335,10 @@ WATCH_HOME_EXISTED=0
 . "$SCRIPT_DIR/fm-secondmate-liveness-lib.sh"
 
 WATCH_LOCK="$STATE/.watch.lock"
+# watcher_cleanup fills from these when a nested local has hidden the globals.
+_FM_WATCHER_STATE=$STATE
+_FM_WATCHER_QUEUE=$FM_WAKE_QUEUE
+_FM_WATCHER_QUEUE_LOCK=$FM_WAKE_QUEUE_LOCK
 WATCH_PATH="$SCRIPT_DIR/fm-watch.sh"
 WATCHER_DOWNTIME_MARKER="$STATE/.watcher-down"
 # The recovery generation a watcher published on a clean close (a delivered
@@ -4297,6 +4301,14 @@ watcher_cleanup() {
   # singleton still held and no downtime published, which the next arm can only
   # read as a dead holder and announce. Bash still exits by the first signal.
   trap '' HUP TERM INT
+  # A stop inside fm_pending_reply_send_recovery runs this trap in that frame.
+  # Its local STATE, FM_WAKE_QUEUE, and FM_WAKE_QUEUE_LOCK stay unset until
+  # after the identity probe, and set -u then aborts this trap on the first
+  # expansion, leaving the singleton held and no clean close. Fill only a name
+  # this frame has hidden; a caller that already set one keeps its value.
+  : "${STATE:=$_FM_WATCHER_STATE}"
+  : "${FM_WAKE_QUEUE:=$_FM_WATCHER_QUEUE}"
+  : "${FM_WAKE_QUEUE_LOCK:=$_FM_WATCHER_QUEUE_LOCK}"
   # Join any interrupted owner creation/publication before the release sweep:
   # a child must not publish a lock or staging directory after we removed ours.
   fm_lock_wait_pending_mutation
