@@ -1,0 +1,10 @@
+# target (28cc5902), bash 3.2.57
+== send
+arm 1: watcher: started pid=13962 (beacon fresh)
+  TERM to watcher 13962 while the recovery send is in flight
+  arm output: watcher: started pid=13962 (beacon fresh)
+  arm output: watcher: FAILED - watcher cycle exited 143 without an actionable reason
+  after stop: lock_holder=none  marker=pending:downtime:13962.1797143951.EBl3YD  clean_close=13962.1797143951.EBl3YD  queue_bytes=0
+  next arm output: watcher: started pid=25332 (beacon fresh)
+  triage: [2026-12-13T01:39:13-0500] absorbed rearm-resurface (clean watcher close, empty queue, no open decision)
+  RESULT: next watcher SUPERVISING (no wake)

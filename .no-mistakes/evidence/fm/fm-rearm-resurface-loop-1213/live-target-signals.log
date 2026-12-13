@@ -1,0 +1,28 @@
+# target (28cc5902), bash 3.2.57
+== hup
+arm 1: watcher: started pid=13950 (beacon fresh)
+  stopping watcher 13950 inside pending-reply identity probe: HUP
+  arm output: watcher: started pid=13950 (beacon fresh)
+  arm output: watcher: FAILED - watcher cycle exited 129 without an actionable reason
+  after stop: lock_holder=none  marker=pending:downtime:13950.1797143951.QuRKP1  clean_close=13950.1797143951.QuRKP1  queue_bytes=0
+  next arm output: watcher: started pid=25299 (beacon fresh)
+  triage: [2026-12-13T01:39:13-0500] absorbed rearm-resurface (clean watcher close, empty queue, no open decision)
+  RESULT: next watcher SUPERVISING (no wake)
+== int
+arm 1: watcher: started pid=31345 (beacon fresh)
+  stopping watcher 31345 inside pending-reply identity probe: INT
+  !! arm still alive
+  arm output: watcher: started pid=31345 (beacon fresh)
+  after stop: lock_holder=31345  marker=none  clean_close=none  queue_bytes=0
+  next arm output: watcher: started pid=2288 (beacon fresh)
+  triage: [2026-12-13T01:40:30-0500] absorbed rearm-resurface (clean watcher close, empty queue, no open decision)
+  RESULT: next watcher SUPERVISING (no wake)
+== burst
+arm 1: watcher: started pid=7032 (beacon fresh)
+  stopping watcher 7032 inside pending-reply identity probe: TERM TERM HUP INT TERM
+  arm output: watcher: started pid=7032 (beacon fresh)
+  arm output: watcher: FAILED - watcher cycle exited 129 without an actionable reason
+  after stop: lock_holder=none  marker=pending:downtime:7032.1797144040.HHRtw5  clean_close=7032.1797144040.HHRtw5  queue_bytes=0
+  next arm output: watcher: started pid=12536 (beacon fresh)
+  triage: [2026-12-13T01:40:42-0500] absorbed rearm-resurface (clean watcher close, empty queue, no open decision)
+  RESULT: next watcher SUPERVISING (no wake)

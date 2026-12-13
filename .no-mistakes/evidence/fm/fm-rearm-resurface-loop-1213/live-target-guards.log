@@ -1,0 +1,28 @@
+# target (28cc5902), bash 3.2.57
+== kill9
+arm 1: watcher: started pid=13944 (beacon fresh)
+  stopping watcher 13944 inside pending-reply identity probe: KILL
+  arm output: watcher: started pid=13944 (beacon fresh)
+  arm output: <tmp>/target/bin/fm-watch-arm.sh: line 897: 13944 Killed: 9               "$WATCH" > "$child_out"
+  arm output: watcher: FAILED - watcher cycle exited 137 without an actionable reason
+  after stop: lock_holder=13944  marker=none  clean_close=none  queue_bytes=0
+  next arm output: watcher: started pid=20205 (beacon fresh)
+  next arm output: check: rearm-resurface
+  RESULT: next arm WOKE and exited
+== queued
+arm 1: watcher: started pid=26277 (beacon fresh)
+  appended a real wake row during the window
+  after stop: lock_holder=none  marker=pending:downtime:29202.1797143954.bafpZI  clean_close=29202.1797143954.bafpZI  queue_bytes=58
+  next arm output: watcher: started pid=33911 (beacon fresh)
+  next arm output: check: rearm-resurface
+  RESULT: next arm WOKE and exited
+== decision
+arm 1: watcher: started pid=37657 (beacon fresh)
+  stopping watcher 37657 inside pending-reply identity probe: TERM
+  arm output: watcher: started pid=37657 (beacon fresh)
+  arm output: watcher: FAILED - watcher cycle exited 143 without an actionable reason
+  after stop: lock_holder=none  marker=pending:downtime:37657.1797143969.cXbfPs  clean_close=37657.1797143969.cXbfPs  queue_bytes=0
+  open decision added while no watcher runs
+  next arm output: watcher: started pid=43014 (beacon fresh)
+  next arm output: check: rearm-resurface
+  RESULT: next arm WOKE and exited

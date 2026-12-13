@@ -1,0 +1,3 @@
+# base
+not ok - a stop during pending-reply recovery left the dead watcher holding the singleton
+exit=1

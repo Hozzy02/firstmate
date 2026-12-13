@@ -1,0 +1,3 @@
+# target
+ok - watch-arm: a stop during pending-reply recovery still releases the singleton
+exit=0

@@ -1,0 +1,46 @@
+# base (9ebc76f1), GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+== term
+arm 1: watcher: started pid=41847 (beacon fresh)
+  stopping watcher 41847 inside pending-reply identity probe: TERM
+  arm output: watcher: started pid=41847 (beacon fresh)
+  arm output: watcher: FAILED - watcher cycle exited 143 without an actionable reason
+  after stop: lock_holder=41847  marker=none  clean_close=none  queue_bytes=0
+  next arm output: watcher: started pid=47504 (beacon fresh)
+  next arm output: check: rearm-resurface
+  RESULT: next arm WOKE and exited
+== loop
+arm 1: watcher: started pid=51516 (beacon fresh)
+  stopping watcher 51516 inside pending-reply identity probe: TERM
+  arm output: watcher: started pid=51516 (beacon fresh)
+  arm output: watcher: FAILED - watcher cycle exited 143 without an actionable reason
+  after stop: lock_holder=51516  marker=none  clean_close=none  queue_bytes=0
+arm 2: watcher: started pid=56640 (beacon fresh)
+  stopping watcher 56640 inside pending-reply identity probe: TERM
+  arm output: watcher: started pid=56640 (beacon fresh)
+  arm output: watcher: FAILED - watcher cycle exited 143 without an actionable reason
+  after stop: lock_holder=56640  marker=announced:downtime:56640.1797143344.3w6BaK  clean_close=none  queue_bytes=0
+arm 3: watcher: started pid=64534 (beacon fresh)
+  stopping watcher 64534 inside pending-reply identity probe: TERM
+  arm output: watcher: started pid=64534 (beacon fresh)
+  arm output: watcher: FAILED - watcher cycle exited 143 without an actionable reason
+  after stop: lock_holder=64534  marker=announced:downtime:56640.1797143344.3w6BaK  clean_close=none  queue_bytes=0
+arm 4: watcher: started pid=73253 (beacon fresh)
+  stopping watcher 73253 inside pending-reply identity probe: TERM
+  arm output: watcher: started pid=73253 (beacon fresh)
+  arm output: watcher: FAILED - watcher cycle exited 143 without an actionable reason
+  after stop: lock_holder=73253  marker=announced:downtime:56640.1797143344.3w6BaK  clean_close=none  queue_bytes=0
+arm 5: watcher: started pid=82700 (beacon fresh)
+  stopping watcher 82700 inside pending-reply identity probe: TERM
+  arm output: watcher: started pid=82700 (beacon fresh)
+  arm output: watcher: FAILED - watcher cycle exited 143 without an actionable reason
+  after stop: lock_holder=82700  marker=announced:downtime:56640.1797143344.3w6BaK  clean_close=none  queue_bytes=0
+  next arm output: watcher: started pid=89652 (beacon fresh)
+  next arm output: check: rearm-resurface
+  RESULT: next arm WOKE and exited
+== restart
+arm 1: watcher: started pid=93808 (beacon fresh)
+  second 'fm-watch-arm.sh --restart' stops watcher 93808 during the probe
+  arm 2 output: watcher: started pid=98970 (beacon fresh)
+  arm 2 output: check: rearm-resurface
+  old watcher alive: no
+  RESULT: replacement arm exited

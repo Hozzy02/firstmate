@@ -1,0 +1,28 @@
+arm 1: watcher: started pid=26569 (beacon fresh)
+  stopping watcher 26569 inside pending-reply identity probe: TERM
+  arm output: watcher: started pid=26569 (beacon fresh)
+  arm output: watcher: FAILED - watcher cycle exited 143 without an actionable reason
+  after stop: lock_holder=none  marker=pending:downtime:26569.1797144067.jpu7Pc  clean_close=26569.1797144067.jpu7Pc  queue_bytes=0
+arm 2: watcher: started pid=28704 (beacon fresh)
+  stopping watcher 28704 inside pending-reply identity probe: TERM
+  arm output: watcher: started pid=28704 (beacon fresh)
+  arm output: watcher: FAILED - watcher cycle exited 143 without an actionable reason
+  after stop: lock_holder=none  marker=announced:downtime:26569.1797144067.jpu7Pc  clean_close=26569.1797144067.jpu7Pc  queue_bytes=0
+arm 3: watcher: started pid=35551 (beacon fresh)
+  stopping watcher 35551 inside pending-reply identity probe: TERM
+  arm output: watcher: started pid=35551 (beacon fresh)
+  arm output: watcher: FAILED - watcher cycle exited 143 without an actionable reason
+  after stop: lock_holder=none  marker=announced:downtime:26569.1797144067.jpu7Pc  clean_close=26569.1797144067.jpu7Pc  queue_bytes=0
+arm 4: watcher: started pid=41777 (beacon fresh)
+  stopping watcher 41777 inside pending-reply identity probe: TERM
+  arm output: watcher: started pid=41777 (beacon fresh)
+  arm output: watcher: FAILED - watcher cycle exited 143 without an actionable reason
+  after stop: lock_holder=none  marker=announced:downtime:26569.1797144067.jpu7Pc  clean_close=26569.1797144067.jpu7Pc  queue_bytes=0
+arm 5: watcher: started pid=46512 (beacon fresh)
+  stopping watcher 46512 inside pending-reply identity probe: TERM
+  arm output: watcher: started pid=46512 (beacon fresh)
+  arm output: watcher: FAILED - watcher cycle exited 143 without an actionable reason
+  after stop: lock_holder=none  marker=announced:downtime:26569.1797144067.jpu7Pc  clean_close=26569.1797144067.jpu7Pc  queue_bytes=0
+  final marker=announced:downtime:26569.1797144067.jpu7Pc
+  next arm output: watcher: started pid=51496 (beacon fresh)
+  RESULT: next watcher SUPERVISING (no wake)
