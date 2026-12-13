@@ -1109,6 +1109,109 @@ test_stop_burst_still_closes_cleanly() {
   pass "watch-arm: a burst of stops still releases the singleton and records a clean close"
 }
 
+# TERM during the pending-reply recovery identity probe must still release the
+# singleton. That probe runs before send_recovery assigns its local STATE and
+# queue-lock names, and bash 3.2 runs the EXIT trap in that frame: an unset
+# name under set -u aborts the trap and leaves the dead watcher holding the lock.
+test_stop_during_pending_reply_send_releases_lock() {
+  local dir home state fakebin watcher i old_tz_set='' old_grace_set=''
+  local old_tz=${TZ-} old_grace=${FM_PENDING_REPLY_GRACE_SECS-}
+  _pending_reply_stop_restore() {
+    if [ -n "$old_tz_set" ]; then
+      TZ=$old_tz
+      export TZ
+    else
+      unset TZ
+    fi
+    if [ -n "$old_grace_set" ]; then
+      FM_PENDING_REPLY_GRACE_SECS=$old_grace
+      export FM_PENDING_REPLY_GRACE_SECS
+    else
+      unset FM_PENDING_REPLY_GRACE_SECS
+    fi
+    unset FM_REARM_PS_MARKER FM_REARM_PS_LOG
+    unset -f _pending_reply_stop_restore _pending_reply_stop_fail
+  }
+  _pending_reply_stop_fail() {
+    [ -z "${watcher:-}" ] || kill -KILL "$watcher" 2>/dev/null || true
+    [ -z "${ARM_PID:-}" ] || kill -KILL "$ARM_PID" 2>/dev/null || true
+    _pending_reply_stop_restore
+    fail "$1"
+  }
+  dir=$(make_case stop-during-pending-reply-send)
+  home="$dir/home"
+  state="$dir/state"
+  fakebin="$dir/fakebin"
+  mkdir -p "$home/data" "$state/pending-replies"
+  cat > "$state/pending-replies/abcdabcdabcdabcd" <<'EOF'
+schema=fm-pending-reply.v1
+corr_id=abcdabcdabcdabcd
+task_id=fixture
+phase=awaiting_report
+delivered_epoch=1
+request_turn_completed_epoch=1
+recovery_attempted_epoch=
+EOF
+  cat > "$fakebin/ps" <<'SH'
+#!/bin/bash
+real=/bin/ps
+args="$*"
+case "$args" in
+  *lstart*command*|*command*lstart*) ;;
+  *) exec "$real" "$@" ;;
+esac
+# fm_pid_identity pins TZ=UTC0. The pending-reply probe does not, which is the
+# stop window whose locals are still unset.
+[ "${TZ:-}" != UTC0 ] || exec "$real" "$@"
+parent=$("$real" -p "$PPID" -o command= 2>/dev/null || true)
+ppid=$("$real" -p "$PPID" -o ppid= 2>/dev/null | tr -d '[:space:]')
+grand=
+[ -n "$ppid" ] && grand=$("$real" -p "$ppid" -o command= 2>/dev/null || true)
+printf 'parent=%s grand=%s\n' "$parent" "$grand" >> "${FM_REARM_PS_LOG:?}"
+case "$parent$grand" in
+  *fm-watch.sh*) ;;
+  *) exec "$real" "$@" ;;
+esac
+printf 'ready\n' > "${FM_REARM_PS_MARKER:?}"
+sleep 5
+exec "$real" "$@"
+SH
+  chmod +x "$fakebin/ps"
+  [ -z "${TZ+y}" ] || old_tz_set=y
+  [ -z "${FM_PENDING_REPLY_GRACE_SECS+y}" ] || old_grace_set=y
+  export TZ=America/Los_Angeles
+  export FM_PENDING_REPLY_GRACE_SECS=0
+  export FM_REARM_PS_MARKER="$dir/ps-identity.marker"
+  export FM_REARM_PS_LOG="$dir/ps-identity.log"
+  : > "$FM_REARM_PS_LOG"
+  watcher=
+  start_rearm_arm "$home" "$state" "$fakebin" "$dir/arm.out"
+  is_live_non_zombie "$ARM_PID" \
+    || _pending_reply_stop_fail "pending-reply stop fixture watcher did not stay live: $(cat "$dir/arm.out")"
+  watcher=$(armed_watcher_pid "$dir/arm.out")
+  [ -n "$watcher" ] \
+    || _pending_reply_stop_fail "pending-reply stop fixture arm reported no watcher pid"
+  i=0
+  while [ "$i" -lt 600 ]; do
+    [ -s "$dir/ps-identity.marker" ] && break
+    is_live_non_zombie "$watcher" || break
+    sleep 0.05
+    i=$((i + 1))
+  done
+  [ -s "$dir/ps-identity.marker" ] \
+    || _pending_reply_stop_fail "pending-reply identity probe did not run: $(cat "$dir/ps-identity.log" 2>/dev/null) arm=$(cat "$dir/arm.out")"
+  kill -TERM "$watcher" 2>/dev/null \
+    || _pending_reply_stop_fail "could not stop the watcher during the pending-reply identity probe"
+  arm_gone "$ARM_PID" \
+    || _pending_reply_stop_fail "the arm outlived the watcher stopped during pending-reply recovery"
+  _pending_reply_stop_restore
+  [ "$(cat "$state/.watch.lock/pid" 2>/dev/null || true)" != "$watcher" ] \
+    || fail "a stop during pending-reply recovery left the dead watcher holding the singleton"
+  [ -s "$state/.watcher-clean-close" ] \
+    || fail "a stop during pending-reply recovery left no clean-close record"
+  pass "watch-arm: a stop during pending-reply recovery still releases the singleton"
+}
+
 # Only a recorded stop vouches for a close: a watcher that fails by itself still
 # announces its recovery, and a decision opened during real downtime after a
 # clean stop still surfaces.
@@ -2224,6 +2327,7 @@ test_idle_lavish_source_stays_quiet_until_result
 test_clean_close_empty_recovery_is_absorbed
 test_repeated_stop_during_cleanup_still_closes_cleanly
 test_stop_burst_still_closes_cleanly
+test_stop_during_pending_reply_send_releases_lock
 test_failure_and_open_decision_still_surface_recovery
 test_append_wakes_live_announced_watcher
 test_handling_window_close_keeps_the_acknowledgement_valid
